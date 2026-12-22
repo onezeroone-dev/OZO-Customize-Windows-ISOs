@@ -1,15 +1,22 @@
 # Proposal: the `windows` part of `build.json`
 
 Status: **proposal** (Pshelly, 2026-12-22, ISO customizers plan step 4a).
-Nothing here is implemented; the validator still treats `windows` as any
-object. The questions at the end are the human's to answer; the rest is for
-the consultant and reviewers (DeBrA for the schema, Linny for Windows Setup
-behaviour, PaulBlart for the trust boundaries, Snakey for the shared corpus).
+Nothing here is implemented; the validator still accepts any object as
+`windows`. The questions at the end are for the human to answer; the rest is
+for the consultant and the reviewers (DeBrA for the schema, Linny for Windows
+Setup behaviour, PaulBlart for the trust boundaries, Snakey for the shared
+corpus).
+
+Abbreviations: **OWIC** is OZO-Windows-Installer-Customizer, the tool this
+one replaces; **H1** to **H12** are the human's answers in the ISO
+customizers plan (`claude/plans/ozo-systems-automation-iso-customizers-plan-1.md`
+in Orchestrator, "The human's answers").
 
 Ground rules carried over from `contract/errors.md`: ordinal comparison,
-UTF-8 byte lengths, full-match ASCII patterns, the same gating rules (a value
-with an error isn't looked into; unknown and wrong-case keys aren't looked
-into), every build-folder path relative and inside the build folder (H9).
+lengths in UTF-8 bytes, ASCII patterns that must match the whole value, and
+the same gating rules (a value with an error isn't looked into, and neither
+are unknown or wrong-case keys). Every build-folder path is relative and
+inside the build folder (H9).
 
 ## Shape
 
@@ -37,17 +44,17 @@ into), every build-folder path relative and inside the build folder (H9).
 }
 ```
 
-Two sections because they are two different jobs with different costs:
-**`media`** changes files on the ISO (cheap, no DISM, no elevation beyond
-mounting), **`image`** services `sources/install.wim` (DISM: export, mount,
-add drivers, remove packages, commit). A build that only adds an answer file
-never mounts a WIM.
+There are two sections because they are two different jobs with different
+costs. **`media`** changes files on the ISO: cheap, with no DISM and no
+elevation beyond mounting the ISO. **`image`** services `sources/install.wim`
+with DISM (export, mount, add drivers, remove packages, commit). A build that
+only adds an answer file never mounts a WIM.
 
 ### Keys
 
 | Place | Key | Type | Required | Default | Notes |
 |---|---|---|---|---|---|
-| root | `windows` | object | yes, for `kind: windows` | | Rule 5 already says the own part is `BJ-MISSING-KEY` when absent; the validator does that today. |
+| root | `windows` | object | yes, for `kind: windows` | | Under rule 5, a build's own part is already `BJ-MISSING-KEY` when it is absent; the validator reports that today. |
 | `windows` | `media` | object | no | no media changes | |
 | `windows` | `image` | object | no | `install.wim` copied unchanged, every edition kept | |
 | `media` | `answerFile` | build-folder **file** path | no | none | Copied to the media root as `autounattend.xml` (Windows Setup's search name; the media is read without regard to case). |
@@ -86,9 +93,9 @@ Phase 3 for a folder path:
    reparse point is `BJ-FILE-LINK`, anything that is neither a file nor a
    folder is `BJ-FILE-NOT-REGULAR`, both at the folder path's pointer (one
    pair per path, however many offenders; the message names the first);
-3. names inside the tree are not pattern-checked (driver packs hold any
-   name NTFS allows), but a name that differs only in ASCII case from a
-   sibling is impossible on NTFS anyway.
+3. names inside the tree are not pattern-checked, because driver packs use
+   any name NTFS allows; nor are they checked for siblings that differ only
+   in ASCII case, because NTFS doesn't allow those anyway.
 
 A file path that names a folder stays `BJ-FILE-NOT-REGULAR` (today's rule).
 
@@ -151,7 +158,7 @@ human chooses to fail on a clash.
 | Evaluation ISO downloaded by Implement-Prerequisites | `source`: `sha256` of the pinned evaluation ISO, supplied with `-SourcePath` |
 | UEFI only, `efisys.bin` (the "press any key" prompt the README warns about) | `media.boot`: `["uefi"]`, `media.bootPrompt`: `true` (unchanged), or `false` if the human wants the prompt gone |
 | Volume label from the ISO's label argument | `volumeId` |
-| ISO's file wins on a name clash | the engine's clash rule (question 4) |
+| The ISO's file wins on a name clash | the engine's clash rule (question 4) |
 
 ## Corpus cases to add (windows column; `windowsPartPending` then goes)
 
@@ -175,40 +182,122 @@ tree stay unit tests (errors.md, "Disk rules").
 
 ## Questions for the human
 
-Each changes what operators see or do; the proposal above uses the first
-option.
+Each question changes what operators see or do. The design above already
+uses the recommended option, so a different answer changes the design too.
+Every question says what is being decided, the options, Pshelly's
+recommendation and what each option costs.
 
-1. **Is `windows` required for `kind: windows`?** Proposed: yes (as `linux`
-   is for Linux), with `media` and `image` both optional, so `"windows": {}`
-   re-masters the ISO under a new name and volume ID. Alternative: require
-   `media.answerFile`, since every build so far has one.
-2. **Default boot prompt.** Proposed: keep "Press any key" (`bootPrompt:
-   true`) as both tools do today. The lab's README lists the key press as a
-   known limitation; `false` would remove it for the lab.
-3. **BIOS boot.** Proposed: default `["uefi"]` (today's behaviour), `bios`
-   opt-in.
-4. **A media folder file that clashes with a file of the source ISO.** The lab
-   today lets the ISO's file win silently. Proposed: the ISO wins and the
-   result carries a warning. Alternatives: fail the build, or let the
-   operator's file win.
-5. **`removeAppx` matching.** OWIC matched `DisplayName` without regard to
-   case; the contract compares ordinally everywhere. Proposed: ASCII
-   case-insensitive match at build time (so converted OWIC lists keep
-   working) and ASCII case-folded duplicates. Also: a listed package that
-   isn't in the image: proposed a warning (OWIC logged it and went on).
-6. **OWIC output file name.** `name` is lower case, so a converted job
-   writes `ozo-windows-11-pro-24h2-000.iso`, not
-   `OZO-Windows-11-Pro-24H2-000.iso`, into `-OutputPath` instead of next to
-   the source ISO. On NTFS the case difference rarely matters, but scripts
-   that look for the old name in the old folder break. State it in the
-   converter's help and the CHANGELOG?
-7. **What the converter writes (H9 says "only creates a new, empty build
-   folder").** Proposed: it writes `build.json` and the folder layout
-   (`drivers/<leaf>/`, `oem/$$/System32/OEM/`) and lists, in its output, the
-   files the operator must copy in (answer file, drivers, logo, icon,
-   wallpaper); it copies nothing. Alternative: it copies them too.
-8. **OEM logo, icon and wallpaper via `$OEM$`** instead of mounting the WIM
-   and reading the answer file for their names (OWIC). Simpler and
-   independent of `image`, but the operator places the files by hand once,
-   and it depends on Setup honouring `sources/$OEM$` on media installs
-   (Inferred; to verify live).
+### 1. Is the `windows` part required for `kind: windows`?
+
+- **Deciding:** what the smallest valid Windows `build.json` is.
+- **Option A (recommended):** `windows` is required, as `linux` is for Linux
+  builds, but `media` and `image` inside it are both optional. So
+  `"windows": {}` is valid: it re-masters the ISO under a new name and
+  volume ID and changes nothing else.
+- **Option B:** also require `media.answerFile`, since every build so far
+  has one.
+- **Cost:** with A, a build that leaves out its answer file is still valid,
+  and nothing warns that it was forgotten. With B, a build can't re-master
+  an ISO without an answer file, and the corpus loses its `windows-minimal`
+  case.
+
+### 2. What is the default boot prompt?
+
+- **Deciding:** the value of `media.bootPrompt` when a build leaves it out.
+  A build can always set the other value.
+- **Option A (recommended):** `true`, the "Press any key to boot from CD or
+  DVD" prompt (`efisys.bin`), as both OWIC and the lab build today.
+- **Option B:** `false`, no prompt (`efisys_noprompt.bin`).
+- **Cost:** with A, the lab keeps the key press its README lists as a known
+  limitation, unless the lab's build folders set `false`. With B, every
+  build that doesn't set the key boots differently from today.
+
+### 3. Is BIOS boot on by default?
+
+- **Deciding:** the default of `media.boot` when a build leaves it out.
+- **Option A (recommended):** `["uefi"]`, today's behaviour in both tools;
+  a build adds `bios` to get the El Torito BIOS entry as well.
+- **Option B:** the proposal names no other option; the obvious one is a
+  default that includes `bios`.
+- **Cost:** with A, nothing changes for today's builds, and a build for a
+  BIOS-only machine must ask for `bios`. With B, every ISO gains a BIOS boot
+  entry that today's tools don't write.
+
+### 4. What happens when a media folder file clashes with a source ISO file?
+
+- **Deciding:** what the build does when a file from `media.folders` has
+  the same path as a file already on the source ISO. This can only be seen
+  at build time, so it is an engine rule, not a `BJ-` code. Today the lab
+  lets the ISO's file win, silently.
+- **Option A (recommended):** the ISO's file wins, and the result carries a
+  warning.
+- **Option B:** the build fails (`ENG-MEDIA-CLASH`).
+- **Option C:** the operator's file wins.
+- **Cost:** with A, the operator's file is left out and only the warning
+  says so. With B, a build stops over a clash the operator may not care
+  about. With C, an operator's file can replace one of the ISO's own files
+  (the reserved targets still protect `/sources`, `/boot`, `/efi` and
+  Setup's own files).
+
+### 5. How are `removeAppx` names matched?
+
+- **Deciding:** two things. First, how a listed name is matched against a
+  package's `DisplayName`, and how duplicates in the list are found.
+  Second, what happens when a listed package isn't in the image.
+- **Matching, option A (recommended):** ASCII case-insensitive at build
+  time, and ASCII case-folded duplicates, as OWIC matched without regard to
+  case; converted OWIC lists keep working.
+- **Matching, option B:** ordinal (exact) matching, as the contract compares
+  everywhere else.
+- **Missing package, option A (recommended):** a warning; OWIC logged it and
+  went on.
+- **Missing package, option B:** the proposal names no other option; the
+  obvious one is to fail the build.
+- **Cost:** matching A makes `removeAppx` the one place where the contract
+  isn't ordinal; matching B breaks converted OWIC lists whose case differs
+  from the image's. A missing-package warning means a misspelt name leaves
+  the package in the image, with only the warning to say so; failing the
+  build stops builds whose lists name a package that a newer image no
+  longer has.
+
+### 6. Accept the new output file name for converted OWIC jobs?
+
+- **Deciding:** whether to accept a visible change for people converting
+  OWIC jobs, and to state it in the converter's help and the CHANGELOG.
+- **What changes:** `name` must be lower case, so a converted job writes
+  `ozo-windows-11-pro-24h2-000.iso` instead of
+  `OZO-Windows-11-Pro-24H2-000.iso`, and writes it into `-OutputPath`
+  instead of next to the source ISO.
+- **Recommended:** accept it and state it in the converter's help and the
+  CHANGELOG. The proposal names no alternative: the lower-case rule for
+  `name` is already in the contract.
+- **Cost:** on NTFS the case difference rarely matters, but scripts that
+  look for the old name in the old folder break.
+
+### 7. What does the converter write?
+
+- **Deciding:** how far the OWIC converter goes. H9 says it "only creates a
+  new, empty build folder".
+- **Option A (recommended):** it writes `build.json` and the folder layout
+  (`drivers/<leaf>/`, `oem/$$/System32/OEM/`), and its output lists the
+  files the operator must copy in (answer file, drivers, logo, icon,
+  wallpaper). It copies nothing.
+- **Option B:** it copies those files in too.
+- **Cost:** with A, the operator copies the files by hand, and the build
+  folder isn't usable until they do. With B, the converter does more than
+  H9's "new, empty build folder" and copies whole driver folders.
+
+### 8. Should the OEM logo, icon and wallpaper go through `$OEM$`?
+
+- **Deciding:** how OEM branding files reach the installed system.
+- **Option A (recommended):** `media.oem`. The operator places the files
+  once in `oem/$$/System32/OEM/`, named as the answer file names them, and
+  Windows Setup copies them from `sources/$OEM$` on the media.
+- **Option B:** OWIC's way: mount the WIM, read the answer file for the
+  file names, and copy the files into the image.
+- **Cost:** A is simpler and doesn't need `image`, but the operator places
+  the files by hand once, and it depends on Setup honouring
+  `sources/$OEM$` on media installs. That is inferred from Microsoft's
+  documentation and not yet verified; Linny or a live test must confirm it
+  on Windows 11 24H2 before it is relied on. B needs DISM and a mounted WIM
+  even for a build that changes nothing else in the image.
