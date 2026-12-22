@@ -1,17 +1,13 @@
 # The build.json contract (copy)
 
-This folder is a copy of the `build.json` contract shared by
-OZO-Customize-Windows-ISOs and OZO-Customize-Linux-ISOs: the schema
-(`build.schema.json`), the normative error rules (`errors.md`), the Linux
-image adapters (`linux-adapters.md`), the parameter specification (`spec/`)
-and the shared test corpus (`corpus/`).
+This folder is a copy of the `build.json` contract that OZO Customize Windows ISOs shares with OZO Customize Linux ISOs. It holds:
 
-**The canonical copy** lives in the Orchestrator repository, in
-`claude/global-projects/ozo-systems-automation/build-contract/` (a staging
-home until the contract settles). Every file here must stay
-**byte-identical** to it: change the canonical copy first, then copy the
-changed files here unchanged, never the other way round. `.gitattributes`
-marks this folder `-text`, so Git never converts line endings or encodings
-(the corpus holds a BOM, CR LF, invalid UTF-8 and a NUL on purpose).
+- the JSON schema, `build.schema.json`;
+- the normative error rules, `errors.md`;
+- the Linux image adapters, `linux-adapters.md`;
+- the parameter specification, in `spec/`;
+- the shared test corpus, in `corpus/`.
 
-The only file that isn't a copy is this README.
+**The canonical copy** is kept in a private repository, Orchestrator, in `claude/global-projects/ozo-systems-automation/build-contract/`, while the contract settles. Every file here except this README must stay **byte-identical** to the canonical copy: change the canonical copy first, then copy the changed files here unchanged, never the other way round. `.gitattributes` marks this folder `-text`, so Git never converts its line endings or encodings. The corpus holds a byte order mark (BOM), CR LF line endings, invalid UTF-8 and a NUL character on purpose.
+
+When this clone sits inside Orchestrator, the unit tests compare every file here with the canonical copy; elsewhere they skip that check.

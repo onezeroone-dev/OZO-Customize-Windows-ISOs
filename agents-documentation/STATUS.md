@@ -18,12 +18,13 @@ Last update: 2026-12-22 (plan step 4a, job 1: contract copy, validator, tests, W
 - **Tests:** 257 passed, 1 skipped (symbolic link: the account lacks the
   privilege) on both editions; PSScriptAnalyzer clean. Four mutants (NOT-FOR-KIND,
   Unicode case folding, culture sort, trailing data) all killed.
+- **Documentation:** Commela reviewed the wording on 2026-12-22: the proposal's questions (each now stands alone), the validator's comments and help (house style; no code change, tokens compared), README.md (prerequisites, usage, tests, Acknowledgements) and contract/README.md.
 - **Windows part:** design proposal only, [windows-part-proposal.md](windows-part-proposal.md),
   with eight questions for the human.
 
 ## Next steps
 
-1. **The human:** answer the proposal's questions; then DeBrA folds the `windows`
+1. **The human:** answer the proposal's eight questions; then DeBrA folds the `windows`
    part into the canonical contract (schema, errors.md, corpus cases, the
    `windows` column), and `windowsPartPending` goes. Copy the new revision here
    unchanged.
