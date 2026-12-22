@@ -2,6 +2,11 @@
 # CRLF on every OS. Git stores them with LF; Git decides which files are text.
 * text=auto eol=crlf
 
+# contract/ is a byte-exact copy of the build.json contract (the canonical copy is
+# in the Orchestrator repo). The corpus holds byte-exact test files (UTF-8 BOM,
+# CR LF, invalid UTF-8, a trailing NUL): Git must never convert anything here.
+contract/** -text
+
 # Leave development and agent files out of GitHub's release archives (git archive)
 agents-documentation/ export-ignore
 Tests/ export-ignore
