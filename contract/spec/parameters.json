@@ -1,0 +1,174 @@
+{
+  "specVersion": 1,
+  "tool": "ozo-customize-linux-isos",
+  "frontEndNames": {
+    "cli": "the Linux command (the engine's launcher, ozo-customize-linux-isos); argparse is generated from this file at run time",
+    "powershell": "ozo-customize-linux-isos.ps1, which runs the engine in WSL; a Pester AST test compares its param block with this file"
+  },
+  "positional": false,
+  "positionalNote": "No parameter is positional. argparse: every argument is an option (no add_argument without a leading --). PowerShell: [CmdletBinding(PositionalBinding = $false)], and no Position= in any [Parameter()].",
+  "argparse": {
+    "allowAbbrev": false,
+    "usageErrorExit": 1,
+    "note": "Build the parser with ArgumentParser(allow_abbrev=False), so --build is never taken as --build-path. Map usage errors to exit 1 by subclassing ArgumentParser and overriding error(message): print the usage and the message to standard error, then sys.exit(1). Don't use exit_on_error=False instead: it doesn't cover every usage error (Snakey). On a usage error no result line is written, even with --json."
+  },
+  "helpComparison": "The Pester AST test compares each parameter's help here with the script's comment-based .PARAMETER text after collapsing every run of whitespace (space, tab, CR, LF) to one space and trimming both ends, compared ordinally ([String]::Equals(a, b, 'Ordinal')).",
+  "parameters": [
+    {
+      "psName": "BuildPath",
+      "cliName": "--build-path",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "path",
+      "mandatory": true,
+      "default": null,
+      "frontEnds": "both",
+      "help": "Specifies the build folder, which holds build.json and the files it names. The tool reads it and never writes to it."
+    },
+    {
+      "psName": "OutputPath",
+      "cliName": "--output-path",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "path",
+      "mandatory": true,
+      "default": null,
+      "frontEnds": "both",
+      "help": "Specifies an existing folder, outside the build folder, for the finished ISO, <name>.iso. An existing ISO of that name is left alone and reported as existing."
+    },
+    {
+      "psName": "SourcePath",
+      "cliName": "--source-path",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "path",
+      "mandatory": false,
+      "default": null,
+      "frontEnds": "both",
+      "help": "Specifies a source ISO to use instead of downloading one. It is verified as build.json's source says: against its SHA-256, or against the distribution's signed checksums for the release. Not allowed when build.json's source names a file."
+    },
+    {
+      "psName": "PublicKeyPath",
+      "cliName": "--public-key-path",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "path",
+      "mandatory": false,
+      "default": null,
+      "frontEnds": "both",
+      "help": "Specifies an SSH public key file to add to the ISO where build.json's linux.publicKey says. The build must declare linux.publicKey."
+    },
+    {
+      "psName": null,
+      "cliName": "--json",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "switch",
+      "mandatory": false,
+      "default": false,
+      "frontEnds": "cli",
+      "powershellPasses": "always",
+      "help": "Writes the result as one JSON object on one line to standard output, and nothing else there; messages still go to standard error."
+    },
+    {
+      "psName": null,
+      "cliName": "--version",
+      "aliases": { "ps": [], "cli": [] },
+      "type": "version",
+      "mandatory": false,
+      "default": null,
+      "frontEnds": "cli",
+      "powershellPasses": "never",
+      "help": "Writes the tool's version, one canonical version string, and exits 0."
+    },
+    {
+      "psName": "WslDistribution",
+      "cliName": null,
+      "aliases": { "ps": [], "cli": [] },
+      "type": "string",
+      "pattern": "[A-Za-z0-9._-]{1,64}",
+      "mandatory": false,
+      "default": "Debian",
+      "frontEnds": "powershell",
+      "help": "Specifies the WSL distribution that runs the engine. The engine in it must be the same version as this script."
+    },
+    {
+      "psName": "InstallPrerequisites",
+      "cliName": null,
+      "aliases": { "ps": [], "cli": [] },
+      "type": "switch",
+      "mandatory": false,
+      "default": false,
+      "frontEnds": "powershell",
+      "help": "Installs what is missing: WSL (elevated; may need a restart, exit 3010), the distribution and the engine package. Without it, the script names what is missing and exits 1."
+    },
+    {
+      "psName": "PassThru",
+      "cliName": null,
+      "aliases": { "ps": [], "cli": [] },
+      "type": "switch",
+      "mandatory": false,
+      "default": false,
+      "frontEnds": "powershell",
+      "help": "Returns a result object (OZO.ISOBuildResult) for the ISO."
+    }
+  ],
+  "excluded": {
+    "cli": ["--help (argparse's own)"],
+    "powershell": ["common parameters (-Verbose, -ErrorAction and the rest)", "-WhatIf and -Confirm if the script uses SupportsShouldProcess"]
+  },
+  "notDefined": [
+    "No switch to skip source verification. H5 allows one only as a command-line switch 'if ever'; it is left out until the human asks for it."
+  ],
+  "types": {
+    "path": {
+      "argparse": "add_argument(type=...) with a function that raises argparse.ArgumentTypeError on an empty string, then returns the string",
+      "powershell": "[ValidateNotNullOrEmpty()][String]",
+      "emptyAllowed": false,
+      "note": "An empty value is a usage error in both front ends (exit 1, no result line), mandatory or not. Everything else about the path is validated by the engine, not by the parser (ENG-BUILD-PATH, build.json's own rules)."
+    },
+    "string": {
+      "argparse": "str",
+      "powershell": "[String]",
+      "note": "pattern holds a bare regular-expression body. Rule: full match, case-sensitive, ASCII classes only. Python: re.fullmatch(body, value) (Python has no \\z before 3.14). PowerShell: '\\A(?:' + body + ')\\z' with case-sensitive matching. For WslDistribution: [ValidatePattern('\\A[A-Za-z0-9._-]{1,64}\\z', Options = 'None')]; Options = 'None' drops ValidatePattern's default IgnoreCase (Verified by Pshelly on 5.1 and 7 with the + form; {1,64} is the same construct). A plain '^...$' would accept 'Debian`n' ('$' matches before a final newline); test that case."
+    },
+    "switch": { "argparse": "action='store_true'", "powershell": "[Switch]", "note": "default is always false." },
+    "version": { "argparse": "action='version' (prints the version and exits 0)", "powershell": "not exposed; the front end never passes it", "note": "default is always null; a generator must not map it to store_true." }
+  },
+  "exitCodes": {
+    "cli": {
+      "0": "The ISO was built, or already existed (status built or exists); also --version and --help.",
+      "1": "Anything else: an invalid build folder or build.json, a failed download, verification or build step, a missing tool, or wrong usage (argparse's 2 is mapped to 1)."
+    },
+    "powershell": {
+      "0": "As the engine's 0.",
+      "1": "As the engine's 1; also a missing or mismatched prerequisite, or wsl.exe itself failing (reported separately from the engine's own failure).",
+      "3010": "Only with -InstallPrerequisites: Windows must restart before WSL can be used; run the same command again afterwards."
+    }
+  },
+  "engineCodes": {
+    "note": "Engine codes (prefix ENG-) for failures that aren't about build.json's content or the build folder's files. The rest are defined in step 4c. Codes are stable once released (errors.md). The prefix FE- is reserved for the PowerShell front end's own codes; the engine never writes one.",
+    "codes": [
+      { "code": "ENG-BUILD-PATH", "when": "--build-path doesn't exist, isn't a folder, or can't be read (listed). Checked before phase 0 of errors.md." },
+      { "code": "ENG-SOURCE-CONFLICT", "when": "--source-path is given and build.json's source has file: the ISO would come from two places. Checked after build.json is valid, before anything is downloaded." }
+    ]
+  },
+  "result": {
+    "description": "With --json the engine writes exactly one line to standard output: one JSON object (JSON Lines), keys in this order, every key always present, no value null. Encoding: json.dumps(result, ensure_ascii=True) (so the line is pure ASCII), written to sys.stdout.buffer as UTF-8 bytes followed by one LF (no BOM, no CR on any platform). Schema: result.schema.json. On a usage error (argparse) no line is written; the PowerShell front end treats empty standard output with exit 1 as a usage error.",
+    "fields": [
+      { "name": "schemaVersion", "type": "integer", "description": "1." },
+      { "name": "status", "type": "string", "description": "built, exists or failed." },
+      { "name": "name", "type": "string", "description": "build.json's name, or an empty string if it couldn't be read." },
+      { "name": "path", "type": "string", "description": "Absolute path, in the engine's file system, of the ISO built or found; an empty string if the run failed before the path was known." },
+      { "name": "sha256", "type": "string", "description": "Lower-case SHA-256 of the ISO for built; an empty string for exists and failed. The elevated side re-hashes the file against it before placing it (H3)." },
+      { "name": "code", "type": "string", "description": "For failed: the first BJ- code when build.json or the build folder is invalid (errors.md), otherwise an ENG- code (engineCodes). Never an FE- code. An empty string for built and exists." },
+      { "name": "reason", "type": "string", "description": "One human-readable sentence for failed or exists; an empty string for built. Wording may change between versions; code may not." },
+      { "name": "warnings", "type": "array of string", "description": "Human-readable warnings, possibly empty, for any status. Wording is free. Examples: linux.publicKey is declared but no key was passed (--public-key-path), so no key and no installerArg are added (Snakey); a menu label over about 46 characters with bios in boot." }
+    ],
+    "powershellMapping": {
+      "type": "OZO.ISOBuildResult (Pshelly designs the object; this records what it is built from)",
+      "Status": "built -> Built, exists -> Exists, failed -> Failed; NotConfirmed comes from the front end alone (-Confirm declined, the engine never ran).",
+      "Name": "name.",
+      "Path": "path translated with wslpath -w; empty stays empty.",
+      "Sha256": "sha256.",
+      "Code": "code; or the front end's own FE- code when the failure is the front end's (the engine's line then doesn't exist).",
+      "Messages": "reason (when not empty), then the front end's own messages.",
+      "Warnings": "warnings, then the front end's own warnings."
+    }
+  }
+}

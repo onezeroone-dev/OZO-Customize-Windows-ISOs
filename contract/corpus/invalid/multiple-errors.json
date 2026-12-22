@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "Bad Name",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "boot": [
+      "bios",
+      "bios"
+    ]
+  },
+  "volumeId": "bad volume",
+  "comment": 1
+}

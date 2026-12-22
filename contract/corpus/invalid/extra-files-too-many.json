@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-minimal",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    },
+    "extraFiles": [
+      {
+        "path": "a.sh",
+        "target": "/f0"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f1"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f2"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f3"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f4"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f5"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f6"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f7"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f8"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f9"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f10"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f11"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f12"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f13"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f14"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f15"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f16"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f17"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f18"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f19"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f20"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f21"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f22"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f23"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f24"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f25"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f26"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f27"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f28"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f29"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f30"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f31"
+      },
+      {
+        "path": "a.sh",
+        "target": "/f32"
+      }
+    ]
+  }
+}

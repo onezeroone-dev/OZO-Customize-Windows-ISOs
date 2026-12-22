@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "windows",
+  "name": "example-windows",
+  "source": {
+    "verify": "debian-cd-checksums",
+    "release": "13"
+  },
+  "windows": {}
+}

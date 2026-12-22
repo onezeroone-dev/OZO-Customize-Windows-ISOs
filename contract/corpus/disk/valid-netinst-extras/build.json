@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-netinst",
+  "volumeId": "EXAMPLE_DEBIAN_13",
+  "source": {
+    "verify": "debian-cd-checksums",
+    "release": "13.8.0",
+    "mirror": "https://mirror.example.org/debian-cd"
+  },
+  "linux": {
+    "method": "rebuild",
+    "arch": "x86_64",
+    "boot": [
+      "bios",
+      "uefi"
+    ],
+    "image": "debian/netinst",
+    "answerFile": "answers/preseed.cfg",
+    "installerArgs": [
+      "priority=critical",
+      "netcfg/choose_interface=auto"
+    ],
+    "targetArgs": [
+      "quiet",
+      "console=ttyS0,115200"
+    ],
+    "extraFiles": [
+      {
+        "path": "files/late-command.sh",
+        "target": "/late-command.sh"
+      }
+    ],
+    "menu": {
+      "label": "Preseed install: host03 (netinst)"
+    }
+  }
+}

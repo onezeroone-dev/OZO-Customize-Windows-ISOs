@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-lab-almalinux",
+  "source": {
+    "verify": "almalinux-checksum",
+    "release": "10.3"
+  },
+  "linux": {
+    "image": "almalinux/boot",
+    "boot": [
+      "uefi"
+    ],
+    "answerFile": "example-almalinux-10-vm.cfg",
+    "installerArgs": [
+      "inst.stage2=hd:LABEL=OTHER",
+      "preseed/url=https://example.org/p.cfg",
+      "INST.KS=file:/x.cfg",
+      "initrd=/x"
+    ],
+    "menu": {
+      "label": "Erase disk and install Example Lab AlmaLinux (turn VM off to stop)",
+      "timeoutSeconds": 60
+    },
+    "publicKey": {
+      "target": "/ozo-root-keys.cfg",
+      "installerArg": "ozo.rootkey=1"
+    }
+  }
+}

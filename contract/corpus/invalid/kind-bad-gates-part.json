@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "bsd",
+  "name": "Bad",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "nope",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    }
+  }
+}

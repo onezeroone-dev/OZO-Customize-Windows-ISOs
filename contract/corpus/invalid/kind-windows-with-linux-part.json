@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "windows",
+  "name": "example-windows",
+  "source": {
+    "verify": "sha256",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  "windows": {},
+  "linux": {
+    "x": 1
+  }
+}

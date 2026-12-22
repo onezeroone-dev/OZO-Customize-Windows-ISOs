@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-local-iso",
+  "source": {
+    "verify": "sha256",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "file": "../isos/debian.iso"
+  },
+  "linux": {
+    "image": "debian/netinst",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    }
+  }
+}

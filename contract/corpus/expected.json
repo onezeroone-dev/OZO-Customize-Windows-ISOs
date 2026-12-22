@@ -1,0 +1,3529 @@
+{
+  "manifestVersion": 1,
+  "cases": [
+    {
+      "path": "valid/minimal.json",
+      "mode": "content",
+      "covers": "Only the required keys; every default applies.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/debian-netboot-mini-u500h.json",
+      "mode": "content",
+      "covers": "Equivalent of profiles/debian/minisforum-u500-h (documentation values).",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/debian-netboot-mini-r210.json",
+      "mode": "content",
+      "covers": "Equivalent of profiles/debian/poweredge-r210-ii (documentation values).",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/debian-netinst-lab.json",
+      "mode": "content",
+      "covers": "Equivalent of the lab's Debian ISO: UEFI menu only, 60-second countdown, run-time public key, pinned SHA-256 with an operator-supplied ISO.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/almalinux-boot-kickstart.json",
+      "mode": "content",
+      "covers": "Equivalent of the lab's AlmaLinux ISO: kickstart, ip= line (D21), 60-second countdown, public key.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/debian-netinst-download.json",
+      "mode": "content",
+      "covers": "Every optional Linux key: volume ID, mirror, extraFiles, targetArgs.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/source-local-file.json",
+      "mode": "content",
+      "covers": "sha256 form with the ISO inside the build folder.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/bom.json",
+      "mode": "content",
+      "covers": "UTF-8 BOM is accepted.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/crlf-line-endings.json",
+      "mode": "content",
+      "covers": "CR LF between tokens is JSON whitespace.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/compact-one-line.json",
+      "mode": "content",
+      "covers": "No whitespace at all, no final newline.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/key-order.json",
+      "mode": "content",
+      "covers": "Key order doesn't matter.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/escaped-key.json",
+      "mode": "content",
+      "covers": "A key written with a \\u escape is the same key once decoded.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/timeout-max.json",
+      "mode": "content",
+      "covers": "timeoutSeconds upper bound, 3599 (ISOLINUX counts tenths up to 35996).",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/kernel-word-ipv6.json",
+      "mode": "content",
+      "covers": "Kernel words may hold '[' and ']': IPv6 ip= and nameserver= lines.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/extra-files-target-case.json",
+      "mode": "content",
+      "covers": "extraFiles targets compare ordinally: /late.sh and /Late.sh are different targets.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/name-max-length.json",
+      "mode": "content",
+      "covers": "name at 64 characters.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/volume-id-max-length.json",
+      "mode": "content",
+      "covers": "volumeId at 32 characters.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/label-max-length.json",
+      "mode": "content",
+      "covers": "Menu label at 72 characters.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/target-args-empty.json",
+      "mode": "content",
+      "covers": "Nothing after '---'.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valid/path-with-inner-space.json",
+      "mode": "content",
+      "covers": "Inner spaces in path segments.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/too-large.json",
+      "mode": "content",
+      "covers": "Over 65536 bytes, though valid JSON.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TOO-LARGE",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TOO-LARGE",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/invalid-utf8.json",
+      "mode": "content",
+      "covers": "Byte 0xFF is never UTF-8.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/overlong-utf8.json",
+      "mode": "content",
+      "covers": "Overlong encoding of '/'.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/encoded-surrogate.json",
+      "mode": "content",
+      "covers": "UTF-8-encoded surrogate (CESU-8).",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/utf16le-bom.json",
+      "mode": "content",
+      "covers": "UTF-16 with its BOM.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENCODING",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/lone-surrogate-escape.json",
+      "mode": "content",
+      "covers": "\\ud800 escape: an unpaired surrogate.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/double-bom.json",
+      "mode": "content",
+      "covers": "Only one BOM is skipped; the second is not whitespace.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/empty.json",
+      "mode": "content",
+      "covers": "Empty file.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/trailing-comma.json",
+      "mode": "content",
+      "covers": "Trailing comma.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/comment.json",
+      "mode": "content",
+      "covers": "Comments are not JSON.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/nan.json",
+      "mode": "content",
+      "covers": "NaN is not JSON.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/single-quotes.json",
+      "mode": "content",
+      "covers": "Single quotes.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/raw-tab-in-string.json",
+      "mode": "content",
+      "covers": "Unescaped control character in a string.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/leading-zero-in-object.json",
+      "mode": "content",
+      "covers": "A leading zero inside an object is a syntax error, not trailing data.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/trailing-data.json",
+      "mode": "content",
+      "covers": "Two documents.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/trailing-garbage.json",
+      "mode": "content",
+      "covers": "Text after the document.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/trailing-nul.json",
+      "mode": "content",
+      "covers": "NUL after the document is not whitespace.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/root-leading-zero.json",
+      "mode": "content",
+      "covers": "Root 01: the value is 0 (longest valid prefix, as raw_decode), then trailing data.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/root-truex.json",
+      "mode": "content",
+      "covers": "Root truex: the value is true, then trailing data.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/root-one-dot.json",
+      "mode": "content",
+      "covers": "Root 1.: the value is 1, then trailing data.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TRAILING-DATA",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/too-deep.json",
+      "mode": "content",
+      "covers": "Nesting depth 17 (root object plus 16 arrays), in an unknown key.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TOO-DEEP",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TOO-DEEP",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/too-deep-escaped-backslash.json",
+      "mode": "content",
+      "covers": "Depth scan skips a backslash and the character after it: the key ends in an escaped backslash, so the 16 arrays after it count (depth 17). A scanner that reads \\\" as an escaped quote sees depth 1.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TOO-DEEP",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TOO-DEEP",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/duplicate-key.json",
+      "mode": "content",
+      "covers": "Duplicate key at the root.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/duplicate-key-nested.json",
+      "mode": "content",
+      "covers": "Duplicate key in linux.menu.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/linux/menu/label"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/duplicate-key-escaped.json",
+      "mode": "content",
+      "covers": "Duplicate once escapes are decoded.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/duplicate-keys-several.json",
+      "mode": "content",
+      "covers": "All duplicates reported, sorted by pointer.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/linux/image"
+          },
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/linux/image"
+          },
+          {
+            "code": "BJ-DUPLICATE-KEY",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/duplicate-key-and-syntax.json",
+      "mode": "content",
+      "covers": "A syntax error outranks a duplicate key.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SYNTAX",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/root-array.json",
+      "mode": "content",
+      "covers": "Root must be an object.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/root-string.json",
+      "mode": "content",
+      "covers": "Root must be an object.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-2.json",
+      "mode": "content",
+      "covers": "Newer schemaVersion; only that error is reported.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-huge.json",
+      "mode": "content",
+      "covers": "An integer beyond 64 bits.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-5000-digits.json",
+      "mode": "content",
+      "covers": "A 5000-digit integer: compare by lexeme (Python's int() refuses more than 4300 digits; [decimal] overflows).",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-negative-zero.json",
+      "mode": "content",
+      "covers": "-0 is the integer 0.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-SCHEMA-VERSION",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-float.json",
+      "mode": "content",
+      "covers": "1.0 is refused: integers are written without a fraction.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-exponent.json",
+      "mode": "content",
+      "covers": "1e0 is refused.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-string.json",
+      "mode": "content",
+      "covers": "String instead of integer.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-boolean.json",
+      "mode": "content",
+      "covers": "true is not 1.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-missing.json",
+      "mode": "content",
+      "covers": "Missing; only that error is reported.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/schemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/schemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-case.json",
+      "mode": "content",
+      "covers": "Wrong case of schemaVersion; only that error.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/SchemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/SchemaVersion"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/schema-version-exact-and-case.json",
+      "mode": "content",
+      "covers": "Exact schemaVersion valid and a case variant too: validation carries on; the variant is BJ-KEY-CASE.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/SchemaVersion"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/SchemaVersion"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/unknown-key-root.json",
+      "mode": "content",
+      "covers": "Unknown key at the root.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/comment"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/comment"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/unknown-key-nested.json",
+      "mode": "content",
+      "covers": "Unknown key in linux.menu.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/linux/menu/default"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/unknown-key-escaped-pointer.json",
+      "mode": "content",
+      "covers": "JSON Pointer escaping of '/' and '~'.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/a~1b~0c"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/a~1b~0c"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/unknown-key-non-ascii.json",
+      "mode": "content",
+      "covers": "Non-ASCII unknown key; pointer in UTF-8.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/nämé"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/nämé"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-case-root.json",
+      "mode": "content",
+      "covers": "Wrong case: reported as BJ-KEY-CASE, not also missing.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/Name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/Name"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-case-nested.json",
+      "mode": "content",
+      "covers": "Wrong case inside linux.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/linux/AnswerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-case-and-exact.json",
+      "mode": "content",
+      "covers": "Exact key present too: only the variant is refused.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/NAME"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KEY-CASE",
+            "pointer": "/NAME"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-kelvin-sign.json",
+      "mode": "content",
+      "covers": "U+212A KELVIN SIGN folds to 'k' in Unicode, not in ASCII: unknown key, and kind is missing.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/Kind"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/Kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-soft-hyphen.json",
+      "mode": "content",
+      "covers": "Key na\\u00ADme (soft hyphen) is not name: ordinal comparison (PowerShell -ceq ignores U+00AD).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/name"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/na­me"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/name"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/na­me"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-long-s.json",
+      "mode": "content",
+      "covers": "Key \\u017Fource (LONG S) folds to source in Unicode, not in ASCII: unknown key, and source is missing.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/ſource"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/ſource"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/key-dotted-capital-i.json",
+      "mode": "content",
+      "covers": "Key \\u0130mage inside linux: unknown, and image is missing.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/image"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/linux/İmage"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/null-value.json",
+      "mode": "content",
+      "covers": "null is never valid.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/volumeId"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/volumeId"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/tool-settings.json",
+      "mode": "content",
+      "covers": "Tool settings are never build.json keys; several errors sorted.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/oscdimgPath"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/fingerprint"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/keyUrl"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/keyring"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/staging"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/wslDistribution"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/oscdimgPath"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/fingerprint"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/keyUrl"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/source/keyring"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/staging"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/wslDistribution"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-missing.json",
+      "mode": "content",
+      "covers": "kind missing: the linux part is not checked.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/kind"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-wrong-case-value.json",
+      "mode": "content",
+      "covers": "Enum values are case-sensitive.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/kind"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-number.json",
+      "mode": "content",
+      "covers": "kind 5: BJ-TYPE, not BJ-ENUM; parts not checked.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/kind"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-bad-gates-part.json",
+      "mode": "content",
+      "covers": "Invalid kind: outer errors only.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-windows.json",
+      "mode": "content",
+      "covers": "Linux tool refuses kind windows. Windows tool: no outer error (sha256 source); its part is pending step 4a.",
+      "schemaValid": true,
+      "windowsPartPending": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ],
+        "windows": []
+      }
+    },
+    {
+      "path": "invalid/kind-windows-with-linux-part.json",
+      "mode": "content",
+      "covers": "Linux tool: only BJ-KIND-NOT-SUPPORTED; it never looks inside either part. Windows tool: the linux part is refused.",
+      "schemaValid": false,
+      "windowsPartPending": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-WRONG-KIND-PART",
+            "pointer": "/linux"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/kind-windows-download.json",
+      "mode": "content",
+      "covers": "kind windows allows only the sha256 source form (BJ-NOT-FOR-KIND), reported by both tools.",
+      "schemaValid": false,
+      "windowsPartPending": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-NOT-FOR-KIND",
+            "pointer": "/source/verify"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-NOT-FOR-KIND",
+            "pointer": "/source/verify"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/linux-part-missing.json",
+      "mode": "content",
+      "covers": "kind linux needs linux.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/windows-part-on-linux.json",
+      "mode": "content",
+      "covers": "kind linux may not carry windows.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-WRONG-KIND-PART",
+            "pointer": "/windows"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/linux-part-not-object.json",
+      "mode": "content",
+      "covers": "linux must be an object.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/linux"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-uppercase.json",
+      "mode": "content",
+      "covers": "name is lower case.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-trailing-newline.json",
+      "mode": "content",
+      "covers": "Full-match: '$' before a final newline must not pass.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-too-long.json",
+      "mode": "content",
+      "covers": "65 characters.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-leading-dot.json",
+      "mode": "content",
+      "covers": "Must start with a letter or digit.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-kelvin-sign.json",
+      "mode": "content",
+      "covers": "KELVIN SIGN in name: non-ASCII fails the pattern (case-insensitive .NET matching would let [a-z] match it).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/name-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/volume-id-too-long.json",
+      "mode": "content",
+      "covers": "33 characters.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/volume-id-space.json",
+      "mode": "content",
+      "covers": "No spaces (inst.stage2=hd:LABEL= and GRUB search).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/source-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/verify-none.json",
+      "mode": "content",
+      "covers": "No 'none' (H5).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/source/verify"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/source/verify"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/verify-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/verify"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/verify"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/source-conflict.json",
+      "mode": "content",
+      "covers": "release with the sha256 form.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-CONFLICT",
+            "pointer": "/source/release"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-CONFLICT",
+            "pointer": "/source/release"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/source-conflict-download.json",
+      "mode": "content",
+      "covers": "file with a download form.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-CONFLICT",
+            "pointer": "/source/file"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-CONFLICT",
+            "pointer": "/source/file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/sha256-uppercase.json",
+      "mode": "content",
+      "covers": "Lower-case hex only.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/sha256"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/sha256"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/sha256-missing.json",
+      "mode": "content",
+      "covers": "Required in the sha256 form.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/sha256"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/sha256"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/release-missing.json",
+      "mode": "content",
+      "covers": "Required in a download form.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/release"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/source/release"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/release-bad.json",
+      "mode": "content",
+      "covers": "Numbers only.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/release"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/release"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/mirror-http.json",
+      "mode": "content",
+      "covers": "HTTPS only.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/mirror-userinfo.json",
+      "mode": "content",
+      "covers": "No user information.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/mirror-query.json",
+      "mode": "content",
+      "covers": "No query.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/source/mirror"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-quote.json",
+      "mode": "content",
+      "covers": "Quote.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-dollar.json",
+      "mode": "content",
+      "covers": "Dollar.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-semicolon.json",
+      "mode": "content",
+      "covers": "Semicolon.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-brace.json",
+      "mode": "content",
+      "covers": "Brace.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-bel.json",
+      "mode": "content",
+      "covers": "Control character (BEL, as in the stock netinst menu title).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-caret.json",
+      "mode": "content",
+      "covers": "ISOLINUX hot-key marker.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-too-long.json",
+      "mode": "content",
+      "covers": "73 characters.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-trailing-space.json",
+      "mode": "content",
+      "covers": "Trailing space.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/menu"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/menu-label-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/menu/label"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/timeout-zero.json",
+      "mode": "content",
+      "covers": "0 would boot at once.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-RANGE",
+            "pointer": "/linux/menu/timeoutSeconds"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/timeout-too-big.json",
+      "mode": "content",
+      "covers": "3600 is above the 3599 limit.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-RANGE",
+            "pointer": "/linux/menu/timeoutSeconds"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/timeout-fraction.json",
+      "mode": "content",
+      "covers": "Not an integer.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/linux/menu/timeoutSeconds"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/timeout-null.json",
+      "mode": "content",
+      "covers": "null doesn't mean 'wait'; leave the key out.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/linux/menu/timeoutSeconds"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/method-patch.json",
+      "mode": "content",
+      "covers": "patch is retired (H1).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/linux/method"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/arch-amd64.json",
+      "mode": "content",
+      "covers": "Only x86_64.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/linux/arch"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/boot-empty.json",
+      "mode": "content",
+      "covers": "At least one.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-COUNT",
+            "pointer": "/linux/boot"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/boot-duplicate.json",
+      "mode": "content",
+      "covers": "Unique items; the later one is reported.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-ITEM",
+            "pointer": "/linux/boot/1"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/boot-bad.json",
+      "mode": "content",
+      "covers": "Enum.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/linux/boot/0"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/image-bad-gates-image-rules.json",
+      "mode": "content",
+      "covers": "Unknown image: the image-dependent rules are not checked.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-ENUM",
+            "pointer": "/linux/image"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/image-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/image"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/firmware-on-netinst.json",
+      "mode": "content",
+      "covers": "firmware only for debian/netboot-mini.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/linux/firmware"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/firmware-on-netinst-not-checked.json",
+      "mode": "content",
+      "covers": "Once BJ-NOT-FOR-IMAGE fires, the value isn't checked.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/linux/firmware"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/firmware-bad-name.json",
+      "mode": "content",
+      "covers": "Package name pattern.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/firmware/1"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/firmware-duplicate.json",
+      "mode": "content",
+      "covers": "Unique items.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-DUPLICATE-ITEM",
+            "pointer": "/linux/firmware/1"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/target-args-on-almalinux.json",
+      "mode": "content",
+      "covers": "targetArgs only for Debian images.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/linux/targetArgs"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/verify-image-mismatch.json",
+      "mode": "content",
+      "covers": "netboot-mini is verified through the archive Release file.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/source/verify"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/release-form-for-image.json",
+      "mode": "content",
+      "covers": "netboot-mini takes the major release only.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/source/release"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/release-form-almalinux.json",
+      "mode": "content",
+      "covers": "AlmaLinux takes 10 or 10.3.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/source/release"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/verify-not-for-image-skips-release.json",
+      "mode": "content",
+      "covers": "verify has BJ-NOT-FOR-IMAGE, so release (13.1, wrong for either Debian image) is not compared with the image.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NOT-FOR-IMAGE",
+            "pointer": "/source/verify"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-arg-chars.json",
+      "mode": "content",
+      "covers": "Unsafe character in a kernel word.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/installerArgs/0"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-arg-separator.json",
+      "mode": "content",
+      "covers": "'---' is the engine's.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/installerArgs/0"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-arg-space.json",
+      "mode": "content",
+      "covers": "One word per item.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/installerArgs/0"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-args-reserved.json",
+      "mode": "content",
+      "covers": "Words the engine sets, or that load another answer file.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-RESERVED-ARG",
+            "pointer": "/linux/installerArgs/0"
+          },
+          {
+            "code": "BJ-RESERVED-ARG",
+            "pointer": "/linux/installerArgs/1"
+          },
+          {
+            "code": "BJ-RESERVED-ARG",
+            "pointer": "/linux/installerArgs/2"
+          },
+          {
+            "code": "BJ-RESERVED-ARG",
+            "pointer": "/linux/installerArgs/3"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-args-too-long.json",
+      "mode": "content",
+      "covers": "Joined length over 512.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TOO-LONG",
+            "pointer": "/linux/installerArgs"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/installer-args-string.json",
+      "mode": "content",
+      "covers": "An array, not a string.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-TYPE",
+            "pointer": "/linux/installerArgs"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/answer-file-missing.json",
+      "mode": "content",
+      "covers": "Required.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-absolute.json",
+      "mode": "content",
+      "covers": "Absolute POSIX path.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-ABSOLUTE",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-drive.json",
+      "mode": "content",
+      "covers": "Drive letter.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-ABSOLUTE",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-drive-relative.json",
+      "mode": "content",
+      "covers": "Drive-relative path.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-ABSOLUTE",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-unc.json",
+      "mode": "content",
+      "covers": "UNC path.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-ABSOLUTE",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-utf8-bytes.json",
+      "mode": "content",
+      "covers": "answerFile is / and 128 U+1D11E: 513 UTF-8 bytes, so BJ-PATH-CHARS (length first); counting code points (129) would give BJ-PATH-ABSOLUTE.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-backslash-device.json",
+      "mode": "content",
+      "covers": "x\\con: device names are found in segments split on both / and \\.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-DEVICE",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-drive-non-ascii.json",
+      "mode": "content",
+      "covers": "A drive is an ASCII letter and a colon: \\u00E9: is not a drive, so BJ-PATH-CHARS.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-soft-hyphen-device.json",
+      "mode": "content",
+      "covers": "co\\u00ADn.cfg (soft hyphen) is not the device name con: BJ-PATH-CHARS (non-ASCII).",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/path-traversal.json",
+      "mode": "content",
+      "covers": "'..' in source.file.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-TRAVERSAL",
+            "pointer": "/source/file"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATH-TRAVERSAL",
+            "pointer": "/source/file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/paths-lexical.json",
+      "mode": "content",
+      "covers": "One extraFiles item per lexical path rule; pointers sort as bytes, so /10 comes before /2.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-TRAVERSAL",
+            "pointer": "/linux/extraFiles/0/path"
+          },
+          {
+            "code": "BJ-PATH-TRAVERSAL",
+            "pointer": "/linux/extraFiles/1/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/10/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/11/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/12/path"
+          },
+          {
+            "code": "BJ-PATH-DEVICE",
+            "pointer": "/linux/extraFiles/13/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/14/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/2/path"
+          },
+          {
+            "code": "BJ-PATH-DEVICE",
+            "pointer": "/linux/extraFiles/3/path"
+          },
+          {
+            "code": "BJ-PATH-DEVICE",
+            "pointer": "/linux/extraFiles/4/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/5/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/6/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/7/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/8/path"
+          },
+          {
+            "code": "BJ-PATH-CHARS",
+            "pointer": "/linux/extraFiles/9/path"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/extra-files-targets.json",
+      "mode": "content",
+      "covers": "Reserved, duplicate, relative, '..', the publicKey target, missing target, unknown key.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/extraFiles/0/target"
+          },
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/extraFiles/1/target"
+          },
+          {
+            "code": "BJ-DUPLICATE-ITEM",
+            "pointer": "/linux/extraFiles/3/target"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/extraFiles/4/target"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/linux/extraFiles/5/target"
+          },
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/extraFiles/6/target"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/extraFiles/7/target"
+          },
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/linux/extraFiles/8/mode"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/extra-files-duplicates.json",
+      "mode": "content",
+      "covers": "Duplicate target after an item whose path failed but target didn't; two items naming publicKey.target are two BJ-RESERVED-TARGET, not a duplicate.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATH-ABSOLUTE",
+            "pointer": "/linux/extraFiles/0/path"
+          },
+          {
+            "code": "BJ-DUPLICATE-ITEM",
+            "pointer": "/linux/extraFiles/1/target"
+          },
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/extraFiles/2/target"
+          },
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/extraFiles/3/target"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/extra-files-too-many.json",
+      "mode": "content",
+      "covers": "At most 32.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-COUNT",
+            "pointer": "/linux/extraFiles"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/public-key-reserved.json",
+      "mode": "content",
+      "covers": "publicKey target and argument rules.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-RESERVED-ARG",
+            "pointer": "/linux/publicKey/installerArg"
+          },
+          {
+            "code": "BJ-RESERVED-TARGET",
+            "pointer": "/linux/publicKey/target"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "invalid/multiple-errors.json",
+      "mode": "content",
+      "covers": "Several errors in one file, sorted by pointer then code.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/comment"
+          },
+          {
+            "code": "BJ-DUPLICATE-ITEM",
+            "pointer": "/linux/boot/1"
+          },
+          {
+            "code": "BJ-MISSING-KEY",
+            "pointer": "/linux/menu"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-UNKNOWN-KEY",
+            "pointer": "/comment"
+          },
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/volumeId"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/valid-u500h",
+      "mode": "folder",
+      "covers": "U500-H equivalent as a build folder.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/valid-netinst-extras",
+      "mode": "folder",
+      "covers": "Nested paths.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/answer-file-missing",
+      "mode": "folder",
+      "covers": "answerFile names a file that isn't there.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-FILE-NOT-FOUND",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/answer-file-wrong-case",
+      "mode": "folder",
+      "covers": "Exact case required, even on a case-insensitive file system.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-FILE-NOT-FOUND",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/extra-file-is-folder",
+      "mode": "folder",
+      "covers": "A folder is not a regular file.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-FILE-NOT-REGULAR",
+            "pointer": "/linux/extraFiles/0/path"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/parent-is-file",
+      "mode": "folder",
+      "covers": "A path through a file is not found.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-FILE-NOT-FOUND",
+            "pointer": "/linux/answerFile"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/source-file-missing",
+      "mode": "folder",
+      "covers": "source.file is checked on disk too.",
+      "schemaValid": true,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-FILE-NOT-FOUND",
+            "pointer": "/source/file"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/build-file-wrong-case",
+      "mode": "folder",
+      "covers": "The build file must be named exactly build.json.",
+      "schemaValid": null,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-NO-BUILD-FILE",
+            "pointer": ""
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-NO-BUILD-FILE",
+            "pointer": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "disk/lexical-error-skips-disk",
+      "mode": "folder",
+      "covers": "Disk checks run only when the content is valid.",
+      "schemaValid": false,
+      "expected": {
+        "linux": [
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ],
+        "windows": [
+          {
+            "code": "BJ-KIND-NOT-SUPPORTED",
+            "pointer": "/kind"
+          },
+          {
+            "code": "BJ-PATTERN",
+            "pointer": "/name"
+          }
+        ]
+      }
+    }
+  ]
+}

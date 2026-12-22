@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "poweredge-r210-ii",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "installerArgs": [
+      "priority=critical"
+    ],
+    "firmware": [
+      "firmware-bnx2"
+    ],
+    "menu": {
+      "label": "Preseed install: host02 (R210 II)"
+    }
+  }
+}

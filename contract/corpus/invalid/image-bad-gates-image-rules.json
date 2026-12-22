@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-minimal",
+  "source": {
+    "verify": "almalinux-checksum",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/mini",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    },
+    "targetArgs": [
+      "quiet"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    }
+  },
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "name": "example-minimal",
+  "kind": "linux",
+  "schemaVersion": 1
+}

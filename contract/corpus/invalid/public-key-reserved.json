@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-lab-almalinux",
+  "source": {
+    "verify": "almalinux-checksum",
+    "release": "10.3"
+  },
+  "linux": {
+    "image": "almalinux/boot",
+    "boot": [
+      "uefi"
+    ],
+    "answerFile": "example-almalinux-10-vm.cfg",
+    "installerArgs": [
+      "ip=192.0.2.3::192.0.2.1:255.255.255.0:::none",
+      "nameserver=192.0.2.53"
+    ],
+    "menu": {
+      "label": "Erase disk and install Example Lab AlmaLinux (turn VM off to stop)",
+      "timeoutSeconds": 60
+    },
+    "publicKey": {
+      "target": "/ks.cfg",
+      "installerArg": "inst.ks=file:/x.cfg"
+    }
+  }
+}

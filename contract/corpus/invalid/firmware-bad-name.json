@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "minisforum-u500-h",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "installerArgs": [
+      "priority=critical"
+    ],
+    "firmware": [
+      "firmware-realtek",
+      "Firmware_Bad"
+    ],
+    "menu": {
+      "label": "Preseed install: host01 (U500-H)"
+    }
+  }
+}

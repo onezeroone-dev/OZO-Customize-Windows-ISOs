@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-lab-debian",
+  "source": {
+    "verify": "sha256",
+    "sha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e"
+  },
+  "linux": {
+    "image": "debian/netinst",
+    "boot": [
+      "uefi"
+    ],
+    "answerFile": "example-debian-13-vm.cfg",
+    "installerArgs": [
+      "priority=critical"
+    ],
+    "menu": {
+      "label": "Erase disk and install Example Lab Debian (turn VM off to stop)",
+      "timeoutSeconds": 60
+    },
+    "publicKey": {
+      "target": "/ozo-root-keys.cfg",
+      "installerArg": "ozo.rootkey=1"
+    }
+  }
+}

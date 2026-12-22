@@ -1,0 +1,550 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repositories.onezeroone.dev/schemas/ozo-iso-build/build.schema.json",
+  "title": "OZO ISO build folder: build.json, schemaVersion 1",
+  "description": "Describes one installer ISO build. STAGING DRAFT (step 3 of the ISO customizers plan), revision 2. This schema is documentation and a test-time oracle only: the tools never run it. The runtime validators are hand-written (Python standard library; Windows PowerShell 5.1) and follow errors.md, which is normative where the two differ. Rules this schema cannot express: the file is UTF-8 with an optional BOM and at most 65536 bytes; no duplicate keys; no trailing data; nesting depth at most 16; integers are written without a fraction or exponent (1.0 is refused); the joined length of installerArgs and of targetArgs; which errors are reported and in what order; every comparison being ordinal and every length limit counting UTF-8 bytes (JSON Schema's maxLength counts characters); and every rule that needs the build folder on disk (the files exist with the exact case, are regular files, are not links, and stay inside the folder). A tool refuses a file of the other kind (BJ-KIND-NOT-SUPPORTED); this schema accepts both kinds. null is never a valid value: leave a key out to take its default.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "name",
+    "source"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Format version. Must be 1. A validator refuses any other value, including a higher one written by a newer tool (BJ-SCHEMA-VERSION).",
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "description": "Which tool builds this ISO. The Linux tool refuses kind windows and the Windows tool refuses kind linux (BJ-KIND-NOT-SUPPORTED). Case-sensitive.",
+      "enum": [
+        "linux",
+        "windows"
+      ]
+    },
+    "name": {
+      "description": "Short name of the build: the output file is <name>.iso, and the result line carries it. Lower case.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$(?!\\n)"
+    },
+    "volumeId": {
+      "description": "ISO 9660 volume identifier of the output ISO, at most 32 characters, no spaces. Optional; default: the source ISO's own volume ID, unchanged. For almalinux/boot every stock menu hard-codes the source label (GRUB 'search -l' and inst.stage2=hd:LABEL=), so when volumeId differs from the source label the engine replaces the old label in all three grub.cfg files (BIOS, the ISO tree's EFI, the EFI partition's), whether boot lists that menu or not; installerArgs may not set inst.stage2 (BJ-RESERVED-ARG). Debian images find the ISO by .disk/id and are unaffected. See linux-adapters.md. Lower case, '.' and '-' go beyond strict ISO 9660 d-characters (A-Z, 0-9, _), as the stock AlmaLinux label does; xorriso, GRUB and dracut accept them.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,32}$(?!\\n)"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "linux": {
+      "$ref": "#/$defs/linux"
+    },
+    "windows": {
+      "description": "RESERVED for kind windows; its contents are designed in step 4a (Pshelly). Until then this schema accepts any object here, the Linux tool never reads it (it refuses kind windows before looking inside), and for kind windows files the corpus compares only the Windows tool's errors outside /windows (windowsPartPending). The folder-path type for drivers, $OEM$ and media is also 4a's.",
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "linux"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "linux"
+        ],
+        "not": {
+          "required": [
+            "windows"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "windows"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "linux"
+          ]
+        },
+        "properties": {
+          "source": {
+            "properties": {
+              "verify": {
+                "$comment": "BJ-NOT-FOR-KIND: a Windows source is verified by sha256 only (Pshelly, 4a).",
+                "const": "sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Linux-part rules that look at source: the download verification method and the release form must suit the image adapter.",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "linux"
+          },
+          "linux": {
+            "properties": {
+              "image": {
+                "const": "debian/netboot-mini"
+              }
+            },
+            "required": [
+              "image"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "linux"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "if": {
+              "properties": {
+                "verify": {
+                  "not": {
+                    "const": "sha256"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verify": {
+                  "const": "debian-archive-release"
+                },
+                "release": {
+                  "pattern": "^[0-9]{1,3}$(?!\\n)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "linux"
+          },
+          "linux": {
+            "properties": {
+              "image": {
+                "const": "debian/netinst"
+              }
+            },
+            "required": [
+              "image"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "linux"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "if": {
+              "properties": {
+                "verify": {
+                  "not": {
+                    "const": "sha256"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verify": {
+                  "const": "debian-cd-checksums"
+                },
+                "release": {
+                  "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}\\.[0-9]{1,3})?$(?!\\n)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "linux"
+          },
+          "linux": {
+            "properties": {
+              "image": {
+                "const": "almalinux/boot"
+              }
+            },
+            "required": [
+              "image"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "linux"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "if": {
+              "properties": {
+                "verify": {
+                  "not": {
+                    "const": "sha256"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verify": {
+                  "const": "almalinux-checksum"
+                },
+                "release": {
+                  "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3})?$(?!\\n)"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "source": {
+      "description": "Where the source ISO comes from and how it is verified. Required. The form is chosen by verify. Download forms (debian-archive-release, debian-cd-checksums, almalinux-checksum): the engine downloads the image over HTTPS and checks it against the distribution's signed checksums, using keys bundled with the tool. Local form (sha256): the ISO is the file named by file, or, without file, the ISO the operator supplies (--source-path); it must match sha256. An ISO supplied with --source-path is always verified against this object: with a download form the engine fetches only the signed checksum files for the release and refuses an ISO not listed in them. There is no way to skip verification in build.json (H5); keys, keyrings, fingerprints and key URLs are tool settings and are never accepted here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verify"
+      ],
+      "properties": {
+        "verify": {
+          "description": "Verification method. No 'none' (H5). Must suit linux.image: debian/netboot-mini uses debian-archive-release (InRelease, then SHA256SUMS), debian/netinst uses debian-cd-checksums (SHA256SUMS and SHA256SUMS.sign), almalinux/boot uses almalinux-checksum (CHECKSUM, clearsigned). sha256 suits any image and any kind, and is the only form for kind windows (BJ-NOT-FOR-KIND).",
+          "enum": [
+            "debian-archive-release",
+            "debian-cd-checksums",
+            "almalinux-checksum",
+            "sha256"
+          ]
+        },
+        "release": {
+          "description": "Download forms only, required there. debian/netboot-mini: the major release ('13'), resolved to the suite's current mini.iso. debian/netinst: '13' (current point release) or an exact '13.8.0'. almalinux/boot: '10' (current minor) or an exact '10.3'. An old exact AlmaLinux release moves to vault.almalinux.org (Inferred), so it needs mirror or the sha256 form.",
+          "type": "string",
+          "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}){0,2}$(?!\\n)"
+        },
+        "mirror": {
+          "description": "Download forms only, optional. HTTPS base URL of the mirror; lower-case host, no user information, query or fragment, at most 256 characters. Default per image: https://deb.debian.org/debian (netboot-mini), https://cdimage.debian.org/debian-cd (netinst; the engine looks in the archive tree for older point releases), https://repo.almalinux.org/almalinux (almalinux/boot). The mirror never decides what is trusted: verification always uses the bundled keys.",
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~%+-]+)*/?$(?!\\n)"
+        },
+        "sha256": {
+          "description": "sha256 form only, required there. Lower-case hexadecimal SHA-256 of the source ISO.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?!\\n)"
+        },
+        "file": {
+          "description": "sha256 form only, optional. The source ISO's path inside the build folder. Without it the operator supplies the ISO.",
+          "$ref": "#/$defs/relativePath"
+        }
+      },
+      "if": {
+        "properties": {
+          "verify": {
+            "const": "sha256"
+          }
+        },
+        "required": [
+          "verify"
+        ]
+      },
+      "then": {
+        "required": [
+          "sha256"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "release"
+              ]
+            },
+            {
+              "required": [
+                "mirror"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "verify": {
+              "enum": [
+                "debian-archive-release",
+                "debian-cd-checksums",
+                "almalinux-checksum"
+              ]
+            }
+          },
+          "required": [
+            "verify"
+          ]
+        },
+        "then": {
+          "required": [
+            "release"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "sha256"
+                ]
+              },
+              {
+                "required": [
+                  "file"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "linux": {
+      "description": "The Linux part, required for kind linux and refused for kind windows (BJ-WRONG-KIND-PART).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "answerFile",
+        "menu"
+      ],
+      "properties": {
+        "method": {
+          "description": "Optional; default rebuild (xorriso replays the original boot records; only menus, the initrd and media-check data change). 'patch' is retired (H1).",
+          "enum": [
+            "rebuild"
+          ]
+        },
+        "arch": {
+          "description": "Optional; default x86_64. The only architecture the adapters know.",
+          "enum": [
+            "x86_64"
+          ]
+        },
+        "boot": {
+          "description": "Optional; default [\"bios\", \"uefi\"]. Which firmware's boot menus the engine rewrites; the other's menus stay stock. The original boot records are always replayed unchanged. For almalinux/boot, uefi means both UEFI menus (the ISO tree's /EFI/BOOT/grub.cfg and the copy in the appended EFI partition).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "bios",
+              "uefi"
+            ]
+          }
+        },
+        "image": {
+          "description": "Required. The image adapter: it knows the image's layout and refuses a version whose layout it doesn't recognise. 'Any version' means any version the adapter recognises.",
+          "enum": [
+            "debian/netboot-mini",
+            "debian/netinst",
+            "almalinux/boot"
+          ]
+        },
+        "answerFile": {
+          "description": "Required. Path inside the build folder of the preseed (debian/*) or kickstart (almalinux/boot). The engine strips CR and places it in the initrd the rewritten entry boots: for Debian, the text installer's (/install.amd/initrd.gz on netinst) as /preseed.cfg, which debian-installer reads at start-up with no boot argument; for AlmaLinux as /ks.cfg, with inst.ks=file:/ks.cfg added (both Inferred until the H1 live test; if Debian's fails, the engine adds preseed/file=/preseed.cfg, already reserved). See linux-adapters.md.",
+          "$ref": "#/$defs/relativePath"
+        },
+        "installerArgs": {
+          "description": "Optional; default []. Kernel parameters for the installer, one word each. Order on the kernel line: the stock entry's arguments (kept, append-only), the engine's (inst.ks, publicKey.installerArg), installerArgs, then for Debian '---' and targetArgs. Stock arguments are never removed: to counter quiet add for example loglevel=7 rd.info systemd.show_status=1, and to counter vga=788 a later vga= word (both Inferred; linux-adapters.md). Joined with single spaces, at most 512 UTF-8 bytes (validator rule BJ-TOO-LONG; not expressible here). Words that load another answer file or that the engine sets itself are refused: url, file, preseed/url, preseed/file, ks, inst.ks, stage2, inst.stage2, initrd, BOOT_IMAGE (compared without regard to ASCII case, on the part before the first '=').",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kernelWord"
+          }
+        },
+        "targetArgs": {
+          "description": "Debian images only; refused for almalinux/boot (BJ-NOT-FOR-IMAGE; there, use the kickstart's bootloader --append). Optional; default [\"quiet\"], the stock value. Kernel parameters after '---', which debian-installer copies to the installed system's boot loader. Same word rules and length limit as installerArgs; [] is allowed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kernelWord"
+          }
+        },
+        "extraFiles": {
+          "description": "Optional; default []. At most 32. Files from the build folder added to the installer's initrd. target is an absolute path inside the initrd; targets are unique and may not be /preseed.cfg, /ks.cfg, /firmware or anything under it, or linux.publicKey.target. Contents are copied byte for byte (no CR stripping).",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "target"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "target": {
+                "$ref": "#/$defs/initrdTarget"
+              }
+            }
+          }
+        },
+        "firmware": {
+          "description": "debian/netboot-mini only; refused for the other images (BJ-NOT-FOR-IMAGE; netinst already carries firmware). Optional; default []. At most 32 unique package names from non-free-firmware; the engine downloads and verifies them through the signed Release file and adds them to /firmware in the initrd.",
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,63}$(?!\\n)"
+          }
+        },
+        "menu": {
+          "description": "Required. The rewritten boot menus hold one entry.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "description": "The whole text of the menu entry (nothing is prefixed). At most 72 characters from an allowlist: letters, digits, space and . _ ( ) / : , + - ; starts with a letter or digit and doesn't end with a space. No quotes, $, ;, braces, backslash, ^ (an ISOLINUX hot key), # or control characters. The BIOS (ISOLINUX) menu shows about 46 characters; the engine warns, not refuses, when a longer label is used with bios.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9 ._()/:,+-]{0,70}[A-Za-z0-9._()/:,+-])?$(?!\\n)"
+            },
+            "timeoutSeconds": {
+              "description": "Optional. Without it the menu waits for Enter (the default: an unattended install never starts by itself). With it, the entry starts after this many seconds (the lab uses 60). 1 to 3599 (ISOLINUX's limit is 35996 tenths; one limit for every boot list); 0 would boot at once and is refused.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3599
+            }
+          }
+        },
+        "publicKey": {
+          "description": "Optional. Declares where an SSH public key given at run time (--public-key-path / -PublicKeyPath) goes. The key itself never comes from build.json. With a key: the engine validates it (the lab's refusals), adds it to the initrd at target, and adds installerArg (if given) to the installer's arguments. Without a key: neither is added. A key given for a build without publicKey is refused at run time.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/initrdTarget"
+            },
+            "installerArg": {
+              "$ref": "#/$defs/kernelWord"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "image": {
+                "const": "almalinux/boot"
+              }
+            },
+            "required": [
+              "image"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "targetArgs"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "image": {
+                "enum": [
+                  "debian/netinst",
+                  "almalinux/boot"
+                ]
+              }
+            },
+            "required": [
+              "image"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "firmware"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "relativePath": {
+      "description": "A file inside the build folder: relative, '/' as the only separator, segments of letters, digits, '.', '_', '-' and inner spaces (starting with a letter, digit or '_'; not ending with '.' or a space; at most 64 UTF-8 bytes), at most 255 UTF-8 bytes in all (maxLength here counts characters; the validators count bytes). So no absolute path, drive, UNC path, backslash, '..', '.', empty segment, ':' (alternate data streams) or non-ASCII. Windows device names (CON, PRN, AUX, NUL, COM0-9, LPT0-9, with or without an extension, any ASCII case, in a segment split on '/' or '\\') are refused. On disk (validator only): the file exists with exactly this case, is a regular file, and neither it nor any folder on the way is a link, junction or other reparse point.",
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9_](?:[A-Za-z0-9._ -]{0,62}[A-Za-z0-9_-])?(?:/[A-Za-z0-9_](?:[A-Za-z0-9._ -]{0,62}[A-Za-z0-9_-])?)*$(?!\\n)",
+      "not": {
+        "pattern": "(?:^|/)(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(?:\\.[^/]*)?(?:/|$)"
+      }
+    },
+    "initrdTarget": {
+      "description": "An absolute path inside the installer's initrd: 1 to 8 segments of letters, digits, '.', '_', '-', each starting with a letter, digit or '_' (so no '.' or '..'), at most 64 characters each. Compared case-sensitively.",
+      "type": "string",
+      "pattern": "^(?:/[A-Za-z0-9_][A-Za-z0-9._-]{0,63}){1,8}$(?!\\n)",
+      "not": {
+        "pattern": "^(?:/preseed\\.cfg|/ks\\.cfg|/firmware(?:/.*)?)$"
+      }
+    },
+    "kernelWord": {
+      "description": "One kernel parameter: starts with a letter or digit (so never '---'), then letters, digits and . _ / : = , @ % + - [ ], at most 255 characters. '[' and ']' allow IPv6 ip= lines such as ip=[2001:db8::3]::[2001:db8::1]:64:::none (dracut, the NetworkManager initrd parser and GRUB's parser, Verified by Linny from source). Safe unquoted in ISOLINUX and GRUB menus.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/:=,@%+\\[\\]-]{0,254}$(?!\\n)",
+      "not": {
+        "pattern": "^(?:[Uu][Rr][Ll]|[Ff][Ii][Ll][Ee]|[Pp][Rr][Ee][Ss][Ee][Ee][Dd]/[Uu][Rr][Ll]|[Pp][Rr][Ee][Ss][Ee][Ee][Dd]/[Ff][Ii][Ll][Ee]|[Kk][Ss]|[Ii][Nn][Ss][Tt]\\.[Kk][Ss]|[Ss][Tt][Aa][Gg][Ee]2|[Ii][Nn][Ss][Tt]\\.[Ss][Tt][Aa][Gg][Ee]2|[Ii][Nn][Ii][Tt][Rr][Dd]|[Bb][Oo][Oo][Tt]_[Ii][Mm][Aa][Gg][Ee])(?:=.*)?$"
+      }
+    }
+  },
+  "$comment": "Every positive pattern ends with $(?!\\n): ECMA-262 (the JSON Schema dialect) reads it as plain end of string, and Python's re, which the jsonschema package uses through re.search, would otherwise let '$' match before a final newline."
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repositories.onezeroone.dev/schemas/ozo-iso-build/parameters.schema.json",
+  "title": "OZO Customize Linux ISOs: parameter specification, specVersion 1",
+  "description": "STAGING DRAFT, revision 2. Shape of parameters.json (D4). The engine loads parameters.json at run time to build argparse, so its own loader must check at least: specVersion 1, every parameter has the keys below, cliName is set exactly when frontEnds is both or cli, and type version maps to action='version', never store_true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["specVersion", "tool", "frontEndNames", "positional", "positionalNote", "argparse", "helpComparison", "parameters", "excluded", "notDefined", "types", "exitCodes", "engineCodes", "result"],
+  "properties": {
+    "specVersion": { "type": "integer", "const": 1 },
+    "tool": { "type": "string" },
+    "frontEndNames": { "type": "object" },
+    "positional": { "const": false },
+    "positionalNote": { "type": "string" },
+    "argparse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowAbbrev", "usageErrorExit", "note"],
+      "properties": {
+        "allowAbbrev": { "const": false },
+        "usageErrorExit": { "const": 1 },
+        "note": { "type": "string" }
+      }
+    },
+    "helpComparison": { "type": "string", "minLength": 1 },
+    "parameters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["psName", "cliName", "aliases", "type", "mandatory", "default", "frontEnds", "help"],
+        "properties": {
+          "psName": { "type": ["string", "null"], "pattern": "^[A-Z][A-Za-z0-9]*$(?!\\n)" },
+          "cliName": { "type": ["string", "null"], "pattern": "^--[a-z0-9]+(?:-[a-z0-9]+)*$(?!\\n)" },
+          "aliases": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ps", "cli"],
+            "properties": {
+              "ps": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+              "cli": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+            }
+          },
+          "type": { "enum": ["path", "string", "switch", "version"] },
+          "pattern": { "type": "string", "description": "A bare regular-expression body: no ^, $, \\A or \\z. Applied as a case-sensitive full match (types.string.note).", "not": { "pattern": "^\\^|\\$$|\\\\[Az]" } },
+          "mandatory": { "type": "boolean" },
+          "default": { "type": ["string", "boolean", "null"] },
+          "frontEnds": { "enum": ["both", "cli", "powershell"] },
+          "powershellPasses": { "enum": ["always", "never"], "description": "For a cli-only parameter: whether the PowerShell front end always passes it to the engine or never does." },
+          "help": { "type": "string", "minLength": 1 }
+        },
+        "allOf": [
+          { "if": { "properties": { "frontEnds": { "const": "both" } } }, "then": { "properties": { "psName": { "type": "string" }, "cliName": { "type": "string" } }, "not": { "required": ["powershellPasses"] } } },
+          { "if": { "properties": { "frontEnds": { "const": "cli" } } }, "then": { "properties": { "psName": { "type": "null" }, "cliName": { "type": "string" } }, "required": ["powershellPasses"] } },
+          { "if": { "properties": { "frontEnds": { "const": "powershell" } } }, "then": { "properties": { "psName": { "type": "string" }, "cliName": { "type": "null" } }, "not": { "required": ["powershellPasses"] } } },
+          { "if": { "properties": { "type": { "const": "switch" } } }, "then": { "properties": { "mandatory": { "const": false }, "default": { "const": false } } } },
+          { "if": { "properties": { "type": { "const": "version" } } }, "then": { "properties": { "mandatory": { "const": false }, "default": { "const": null }, "frontEnds": { "const": "cli" }, "powershellPasses": { "const": "never" } } } },
+          { "if": { "properties": { "mandatory": { "const": true } } }, "then": { "properties": { "default": { "const": null } } } },
+          { "if": { "not": { "properties": { "type": { "const": "string" } } } }, "then": { "not": { "required": ["pattern"] } } }
+        ]
+      }
+    },
+    "excluded": { "type": "object" },
+    "notDefined": { "type": "array", "items": { "type": "string" } },
+    "types": {
+      "type": "object",
+      "required": ["path", "string", "switch", "version"]
+    },
+    "exitCodes": { "type": "object" },
+    "engineCodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "codes"],
+      "properties": {
+        "note": { "type": "string" },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "when"],
+            "properties": {
+              "code": { "type": "string", "pattern": "^ENG-[A-Z0-9]+(?:-[A-Z0-9]+)*$(?!\\n)" },
+              "when": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "result": { "type": "object" }
+  }
+}

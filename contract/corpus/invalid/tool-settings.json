@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-minimal",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13",
+    "keyring": "x",
+    "fingerprint": "x",
+    "keyUrl": "https://example.org/k"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    }
+  },
+  "oscdimgPath": "C:/x",
+  "staging": "x",
+  "wslDistribution": "Debian"
+}

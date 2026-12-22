@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "kind": "linux",
+  "name": "example-minimal",
+  "source": {
+    "verify": "debian-archive-release",
+    "release": "13"
+  },
+  "linux": {
+    "image": "debian/netboot-mini",
+    "answerFile": "preseed.cfg",
+    "menu": {
+      "label": "Preseed install: example"
+    },
+    "extraFiles": [
+      {
+        "path": "a/../../x",
+        "target": "/t0"
+      },
+      {
+        "path": "..\\x",
+        "target": "/t1"
+      },
+      {
+        "path": "preseed.cfg:stream",
+        "target": "/t2"
+      },
+      {
+        "path": "CON",
+        "target": "/t3"
+      },
+      {
+        "path": "sub/nul.txt",
+        "target": "/t4"
+      },
+      {
+        "path": "a//b",
+        "target": "/t5"
+      },
+      {
+        "path": "./preseed.cfg",
+        "target": "/t6"
+      },
+      {
+        "path": "preseed.",
+        "target": "/t7"
+      },
+      {
+        "path": "preseed.cfg ",
+        "target": "/t8"
+      },
+      {
+        "path": "préseed.cfg",
+        "target": "/t9"
+      },
+      {
+        "path": "sub\\preseed.cfg",
+        "target": "/t10"
+      },
+      {
+        "path": "",
+        "target": "/t11"
+      },
+      {
+        "path": "sub/",
+        "target": "/t12"
+      },
+      {
+        "path": "Com1.cfg",
+        "target": "/t13"
+      },
+      {
+        "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target": "/t14"
+      }
+    ]
+  }
+}
