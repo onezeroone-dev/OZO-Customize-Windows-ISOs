@@ -1,30 +1,53 @@
 # Status (resume here)
 
-Last update: 2026-12-22 (onboarded; no code yet).
+Last update: 2026-12-22 (plan step 4a, job 1: contract copy, validator, tests, Windows-part proposal; Pshelly).
 
 ## Where it stands
 
-Created public and onboarded on 2026-12-22: LICENSE (GPL-3.0-only), README stub,
-SECURITY.md, .gitattributes (CRLF), this folder. No code, no tests.
+- **Contract copy:** `contract/` holds byte-identical copies of the Orchestrator
+  [build-contract/](../../claude/global-projects/ozo-systems-automation/build-contract/)
+  (revision 2): schema, errors.md, linux-adapters.md, spec/, corpus/. `.gitattributes`
+  has `contract/** -text`. Blob hashes compared for all 180 files when copied;
+  `Tests/Unit/Corpus.Tests.ps1` compares the bytes on every run when this clone
+  sits inside Orchestrator.
+- **Validator:** `Source/OZOBuildJson.ps1` (dot-source it), written from errors.md
+  alone: phases 0-3, the outer part, `kind: linux` refused, the `windows` part
+  still "any object" but required for `kind: windows` (rule 5). 5.1 and 7.
+- **Corpus:** all 164 cases agree with expected.json's `windows` column, exact
+  order, on 5.1.26100 and 7.6.11. No disagreements, no known failures.
+- **Tests:** 257 passed, 1 skipped (symbolic link: the account lacks the
+  privilege) on both editions; PSScriptAnalyzer clean. Four mutants (NOT-FOR-KIND,
+  Unicode case folding, culture sort, trailing data) all killed.
+- **Windows part:** design proposal only, [windows-part-proposal.md](windows-part-proposal.md),
+  with eight questions for the human.
 
 ## Next steps
 
-1. **Plan step 4a (Pshelly):** design the `windows` part of `build.json`
-   (separate `media` and `image` sections; `edition` by name or index; a
-   folder-path type for drivers, `$OEM$` and media; `source` allows
-   `sha256` only, Pshelly 2026-12-22); copy in the shared contract and
-   corpus from Orchestrator [build-contract/](../../claude/global-projects/ozo-systems-automation/build-contract/) (add `corpus/** -text`
-   to .gitattributes); write the strict 5.1 validator and run the corpus's
-   `windows` column; merge OWIC 0.2.0 and the lab's Windows code behind
-   `build.json`; carry H1 in; the OWIC converter (H9).
-2. Confirm for the contract: Pshelly checks `BJ-NOT-FOR-KIND` and the
-   `windowsPartPending` filter (build-contract README).
-
-## Tests
-
-No suite yet: **Critical** (house testing standard). Pester, DISM and oscdimg
-mocked; OWIC's and the lab's Windows tests carried over where they apply.
+1. **The human:** answer the proposal's questions; then DeBrA folds the `windows`
+   part into the canonical contract (schema, errors.md, corpus cases, the
+   `windows` column), and `windowsPartPending` goes. Copy the new revision here
+   unchanged.
+2. **Pshelly:** implement the `windows` part in the validator against the new
+   corpus; decide with the human how the validator ships (inlined in the
+   Gallery script at build time, or a module, see below).
+3. Merge OWIC 0.2.0's and the lab's Windows code behind `build.json` (staging,
+   ACLs, H1); the converter parameter set (H9).
+4. Contesta audits the suite once the tool code lands.
 
 ## Open
 
 - OWIC's H1 (HIGH) moves here and stays open until the human closes it.
+- **Packaging of the validator:** a Gallery script is one file, so
+  `Source/OZOBuildJson.ps1` must either be inlined into the published script by
+  a build step or become a module (a new module, or part of a tool module); the
+  human decides. The strict JSON reader (`ConvertFrom-OZOBuildJsonByte`) is
+  general enough for OZOStrings one day (reusable-code.md); kept here for now
+  because its errors are the contract's codes.
+- Performance: a hostile 64 KB file of 32,000 tiny array items takes about 3.5 s
+  (7) or 7 s (5.1); real files take milliseconds.
+
+## Tests
+
+`pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1` and
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`
+(KNOWLEDGE.md). DISM and oscdimg mocks arrive with the tool code.
