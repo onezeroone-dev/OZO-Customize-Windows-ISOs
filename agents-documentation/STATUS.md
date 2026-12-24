@@ -1,6 +1,6 @@
 # Status (resume here)
 
-Last update: 2026-12-22 (plan step 4a, job 1: contract copy, validator, tests, Windows-part proposal; Pshelly).
+Last handoff: 2026-12-24 (plan step 4a, job 1: contract copy, validator, tests, Windows-part proposal; Pshelly; Commela reviewed; the human answered Q1).
 
 ## Where it stands
 
@@ -24,7 +24,10 @@ Last update: 2026-12-22 (plan step 4a, job 1: contract copy, validator, tests, W
 
 ## Next steps
 
-1. **The human:** answer the proposal's eight questions; then DeBrA folds the `windows`
+1. **The human:** answer the proposal's questions 2-8, one at a time (Q1 is
+   decided, DECISIONS D6; Q2, the boot prompt, was asked on 2026-12-23: the
+   consultant recommends A, keep the prompt by default, lab builds set
+   `bootPrompt: false`). Then DeBrA folds the `windows`
    part into the canonical contract (schema, errors.md, corpus cases, the
    `windows` column), and `windowsPartPending` goes. Copy the new revision here
    unchanged.

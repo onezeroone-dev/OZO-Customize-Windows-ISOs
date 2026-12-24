@@ -10,4 +10,6 @@ SOURCES.md and LOG.md for background.
 
 ## Contributors
 
-- Consultant (Claude): onboarding, 2026-12-22.
+- Consultant (Claude): onboarding, 2026-12-22; coordinating step 4a.
+- Pshelly: contract copy, the strict build.json validator and its Pester suite, the Windows-part proposal (2026-12-22).
+- Commela: wording, comments and help review (2026-12-22).
