@@ -1,59 +1,57 @@
 # Status (resume here)
 
-**Re-planned 2026-12-26 (the human): plan 1 is superseded by plan 2** (`~/Git/Orchestrator/claude/plans/ozo-systems-automation-iso-customizers-plan-2.md`, **Draft**: it waits for the human's approval and its questions 1 to 11). Where the text below speaks of plan 1, its steps 4a to 5b, the strict validator, the contract corpus or a WSL front end, plan 2 wins. Start no code before plan 2 is approved. For this repo: the tool reads `build.json` with `ConvertFrom-Json` and plain checks; about 85 lines of `Source/OZOBuildJson.ps1` survive and `contract/` is removed in W1 (Pshelly's report, `~/Git/Orchestrator/claude/reviews/2026-12-26-pshelly-iso-customizers-plan-2.md`); W1 is a real elevated build from OWIC 0.2.0's code and needs the human's relicensing word first (question 6). The proposal's questions 2 to 8 are now plan 2's questions 1 and 5. H1 (HIGH) stays open.
+Last handoff: 2026-12-26.
 
-Last handoff: 2026-12-24 (plan step 4a, job 1: contract copy, validator, tests, Windows-part proposal; Pshelly; Commela reviewed; the human answered Q1).
-
-## Where it stands
-
-- **Contract copy:** `contract/` holds byte-identical copies of the Orchestrator
-  [build-contract/](../../claude/global-projects/ozo-systems-automation/build-contract/)
-  (revision 2): schema, errors.md, linux-adapters.md, spec/, corpus/. `.gitattributes`
-  has `contract/** -text`. Blob hashes compared for all 180 files when copied;
-  `Tests/Unit/Corpus.Tests.ps1` compares the bytes on every run when this clone
-  sits inside Orchestrator.
-- **Validator:** `Source/OZOBuildJson.ps1` (dot-source it), written from errors.md
-  alone: phases 0-3, the outer part, `kind: linux` refused, the `windows` part
-  still "any object" but required for `kind: windows` (rule 5). 5.1 and 7.
-- **Corpus:** all 164 cases agree with expected.json's `windows` column, exact
-  order, on 5.1.26100 and 7.6.11. No disagreements, no known failures.
-- **Tests:** 257 passed, 1 skipped (symbolic link: the account lacks the
-  privilege) on both editions; PSScriptAnalyzer clean. Four mutants (NOT-FOR-KIND,
-  Unicode case folding, culture sort, trailing data) all killed.
-- **Documentation:** Commela reviewed the wording on 2026-12-22: the proposal's questions (each now stands alone), the validator's comments and help (house style; no code change, tokens compared), README.md (prerequisites, usage, tests, Acknowledgements) and contract/README.md.
-- **Windows part:** design proposal only, [windows-part-proposal.md](windows-part-proposal.md),
-  with eight questions for the human.
+[ISO customizers plan 3](../../claude/plans/ozo-systems-automation-iso-customizers-plan-3.md) is **approved** (the human, 2026-12-26). This
+repo is **OCWI**, the public tool that builds Windows ISOs. It holds no tool
+code yet, only plan 1's strict validator and contract copy, which plan 3
+retires. Older text: [HISTORY.md](HISTORY.md).
 
 ## Next steps
 
-1. **The human:** answer the proposal's questions 2-8, one at a time (Q1 is
-   decided, DECISIONS D6; Q2, the boot prompt, was asked on 2026-12-23: the
-   consultant recommends A, keep the prompt by default, lab builds set
-   `bootPrompt: false`). Then DeBrA folds the `windows`
-   part into the canonical contract (schema, errors.md, corpus cases, the
-   `windows` column), and `windowsPartPending` goes. Copy the new revision here
-   unchanged.
-2. **Pshelly:** implement the `windows` part in the validator against the new
-   corpus; decide with the human how the validator ships (inlined in the
-   Gallery script at build time, or a module, see below).
-3. Merge OWIC 0.2.0's and the lab's Windows code behind `build.json` (staging,
-   ACLs, H1); the converter parameter set (H9).
-4. Contesta audits the suite once the tool code lands.
+1. **Plan 3, step 1 (Pshelly).** Done when a VM installs unattended from an
+   ISO this tool built.
+   - Base it on `../../OZO-Lab-Customize-ISOs/ozo-lab-customize-isos.ps1`:
+     the classes `OzoISOBase` and `OzoISO` (mounting, staging, image export,
+     oscdimg, safe publishing) and their tests. Leave out the Linux classes
+     and what only the lab needs. **Read that repo, never change it.**
+   - Read `build.json` with `ConvertFrom-Json` and plain checks. Start from
+     the outer keys in `../../OZO-ISOBuild-Library/Builds/*/build.json` and,
+     for the `windows` part, "Keys" in
+     [windows-part-proposal.md](windows-part-proposal.md) (ideas; no `BJ-`
+     codes). Agree the shared keys with OCLI's step 1.
+   - Remove `Source/OZOBuildJson.ps1`, `contract/` and their tests. Pshelly's
+     report says which path checks are worth keeping:
+     `~/Git/Orchestrator/claude/reviews/2026-12-26-pshelly-iso-customizers-plan-2.md`.
+   - Unless the human says otherwise, defaults follow the lab script: UEFI
+     only, and the "press any key" boot prompt stays (so a test VM needs a
+     key press).
+   - Test build: an elevated session inside a lab VM through PowerShell
+     Direct (`~/Git/Orchestrator/claude/labs/ozo-ad-lab.md`; run `coordinate`
+     first). It needs the ADK's Deployment Tools. Source ISO:
+     `~/Downloads/Development/microsoft-windows-client-evaluation.iso`.
+2. **Step 2:** edition choice, drivers and AppX removal, written fresh. OWIC
+   gives ideas only, no code (it is GPL-2.0-only).
+3. **Step 3:** Contesta, one PaulBlart review, Commela (README and "Moving
+   from OWIC" page).
+4. **Step 4 waits for the human:** the Gallery.
 
-## Open
+## Open questions
 
-- OWIC's H1 (HIGH) moves here and stays open until the human closes it.
-- **Packaging of the validator:** a Gallery script is one file, so
-  `Source/OZOBuildJson.ps1` must either be inlined into the published script by
-  a build step or become a module (a new module, or part of a tool module); the
-  human decides. The strict JSON reader (`ConvertFrom-OZOBuildJsonByte`) is
-  general enough for OZOStrings one day (reusable-code.md); kept here for now
-  because its errors are the contract's codes.
-- Performance: a hostile 64 KB file of 32,000 tiny array items takes about 3.5 s
-  (7) or 7 s (5.1); real files take milliseconds.
+- Two step 2 defaults the human hasn't confirmed; the consultant recommends:
+  when a build's file clashes with one on the source ISO, the source's file
+  wins, with a warning; an AppX name that isn't in the image only warns.
+- A "Pro N" build needs a multi-edition Windows 11 ISO, which only the human
+  can supply. Optional.
+
+## Security
+
+OWIC's H1 (HIGH: the guide's folders are writable by any account) must not be
+repeated here: never tell people to build under `C:\` without locking the
+folder down, and warn when another account can change an input.
 
 ## Tests
 
 `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1` and
-`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`
-(KNOWLEDGE.md). DISM and oscdimg mocks arrive with the tool code.
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`.
+Last run 2026-12-22: 257 passed, 1 skipped, on 5.1 and 7 (the old validator).
