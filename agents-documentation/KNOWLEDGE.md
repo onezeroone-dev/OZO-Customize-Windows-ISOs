@@ -31,6 +31,8 @@ All **Verified** 2026-12-26 in the lab client (build 26100), unless marked:
 - `Export-WindowsImage` keeps the source's compression by default, and is quick for that reason (under 30 seconds).
 - With 2 processors: mount about 2 minutes, save about 5.
 - The evaluation ISO has one image: index 1, "Windows 11 Enterprise Evaluation". Choosing among editions was tested with an ISO made in the lab: the same image as index 2, between two tiny ones.
+- In the installed Windows the driver is `oem0.inf`; `OriginalFileName` (or pnputil's "Original Name") holds `oemvista.inf`. **Verified** 2026-12-27.
+- The "image had" list in the build's removeAppx warning is the source's provisioned list: compare an installed VM with it. The warning appears only when a name isn't found, so put a made-up name in the test build. An install adds Microsoft.MicrosoftEdge.Stable to the list. **Verified** 2026-12-27.
 
 ## Test command
 
