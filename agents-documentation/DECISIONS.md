@@ -11,9 +11,9 @@
 
 Independent, for review (Pshelly, 2026-12-26, plan 3 step 1; the human was away):
 
-- **D9 Independent, for review: an `autounattend.xml` on the source ISO.** If the build names an answer file, the build is refused. "The source's file wins" would give an ISO that installs, and may erase a disk, with someone else's answers. If the build names none, the source's stays, with a warning. An answer file that arrives through `media.folders` follows the ordinary rule.
+- **D9 (agreed by the human, 2026-12-27): an `autounattend.xml` on the source ISO.** If the build names an answer file, the build is refused. "The source's file wins" would give an ISO that installs, and may erase a disk, with someone else's answers. If the build names none, the source's stays, with a warning. An answer file that arrives through `media.folders` follows the ordinary rule.
 - **D10 Independent, for review: two of the build's own files for one path** are refused, because no order between them is stated.
-- **D11 Independent, for review: an ISO that already exists is exit 1,** not the lab script's "skipped", exit 0: the caller asked for an ISO and gets none.
+- **D11 (agreed by the human, 2026-12-27): an ISO that already exists is exit 1,** not the lab script's "skipped", exit 0: the caller asked for an ISO and gets none.
 - **D12 Independent, for review: the work folder is in Windows\Temp,** new and random for each build, admin-only. Not in the output folder, whose other writers could rename it. Cost: free space for the source ISO on the Windows drive. A work folder left by a killed build is named in a warning, never deleted, because another build may be using it.
 - **D13 Independent, for review: no mount point.** The lab script attaches the ISO to a folder with mountvol; this one copies from the volume's own path (`\\?\Volume{GUID}\`), which works in 5.1 and 7. A source ISO that was already mounted is used and left mounted.
 - **D14 Independent, for review: the source ISO stays open, shared for reading only,** from the hash check to the end, so what was checked is what gets copied.
@@ -27,10 +27,10 @@ Independent, for review (Pshelly, 2026-12-26, plan 3 step 1; the human was away)
 
 Independent, for review (Pshelly, 2026-12-26, plan 3 step 2; the human was away):
 
-- **D22 Independent, for review: `drivers` or `removeAppx` without `edition`, on an ISO with several editions,** is refused, with the list of editions. With one edition, `edition` can be left out.
+- **D22 (agreed by the human, 2026-12-27): `drivers` or `removeAppx` without `edition`, on an ISO with several editions,** is refused, with the list of editions. With one edition, `edition` can be left out.
 - **D23 Independent, for review: an ISO without `sources\install.wim`** (`install.esd` from the Media Creation Tool, or a split `install.swm`) is refused when the build has an image key. Exporting the edition from an `.esd` to a `.wim` would work, but no build needs it. Without image keys such an ISO still builds.
 - **D24 Independent, for review: a string in `edition` is always a name and a number always an index,** so `"2"` is a name. Names ignore case. A name that two images share is refused; the index is asked for.
-- **D25 Independent, for review: an unsigned driver, or one changed after signing, fails the build.** DISM adds most of them without `-ForceUnsigned` and without an error, although 64-bit Windows won't load them (KNOWLEDGE.md), so the script reads `DriverSignature` afterwards. A driver that the source ISO already had isn't judged. A driver for another processor type isn't noticed, by DISM or by the script; the README says so.
+- **D25 (agreed by the human, 2026-12-27): an unsigned driver, or one changed after signing, fails the build.** DISM adds most of them without `-ForceUnsigned` and without an error, although 64-bit Windows won't load them (KNOWLEDGE.md), so the script reads `DriverSignature` afterwards. A driver that the source ISO already had isn't judged. A driver for another processor type isn't noticed, by DISM or by the script; the README says so.
 - **D26 Independent, for review: one failing driver fails the build,** a stray `.inf` such as `autorun.inf` included. Skipping it would give an ISO that lacks something the build asked for.
 - **D27 Independent, for review: a name given twice in `removeAppx`** counts once, without a warning. Names not in the image share one warning, which lists the image's packages.
 - **D28 Independent, for review: the edition is always exported to a new `install.wim`** when anything changed, also from a single-edition ISO. That drops the other editions and the space that saving leaves behind. The kept edition gets index 1. When `edition` names the only edition and nothing else changes, `install.wim` stays as it is, byte for byte.
