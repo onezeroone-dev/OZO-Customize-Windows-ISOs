@@ -4,7 +4,7 @@ How this file is used: `~/Git/Orchestrator/claude/knowledge/security-reviews.md`
 Risks accepted for every software project:
 `~/Git/Orchestrator/claude/knowledge/accepted-risks.md`.
 
-**Agreed by the human, 2026-12-27.** Written by PaulBlart. Last security review: none yet.
+Agreed with the human: 2026-12-27. Written by PaulBlart. Last security review: 2026-12-27 (plan 3, round 2; M1 fix verified, L3 closed in the README).
 
 **Inherits from:** none
 

@@ -1,13 +1,18 @@
 # Status (resume here)
 
-Last handoff: 2026-12-26. Step 3's fixes made 2026-12-27, not yet reviewed.
+Last handoff: 2026-12-27. **Step 3 lacks one test and Commela's pass.** Contesta's audit is answered (D36, D37) and PaulBlart's review is closed (D33 to D35). Reports: `../../claude/reviews/2026-12-27-contesta-ocwi-plan-3.md` and `2026-12-27-paulblart-ocwi-plan-3.md`.
 
 [ISO customizers plan 3](../../claude/plans/ozo-systems-automation-iso-customizers-plan-3.md) is **approved**; this repo is **OCWI**. **Step 1 is done and proven** (an unattended install from a built ISO). **Step 2 is done and proven** (2026-12-27: a VM installed from the 5.1-built ISO has the edition and the driver, and lacks the three AppX packages). Evidence: [LOG.md](LOG.md). Older text: [HISTORY.md](HISTORY.md).
 
 ## Next steps
 
-1. **Step 3:** Contesta's audit and PaulBlart's round 1 are done, and their must-haves and approved fixes are made (D33 to D35). Left: Contesta runs the suite and her deliberate faults again; PaulBlart's round 2, on the changed parts only; Commela (README and "Moving from OWIC" page).
-2. **Step 4 waits for the human:** the Gallery.
+1. **Pshelly, one test (Contesta's R1, must have before the Gallery):** a source ISO that can't be opened or hashed must fail the build with exit 1. The script does this today; no test would notice if it stopped. A trial test is in her report, "Rerun".
+2. **Commela, the end of step 3:** the README and a "Moving from OWIC" page (what changed for someone who used OZO-Windows-Installer-Customizer, which stays as it is). In the same pass:
+   - The README must say how to close the source and output folders to other accounts, new and existing: the script's warning says it does. Tested commands are in PaulBlart's report, "Round 2", L2. Don't suggest a recursive `/setowner` or `/reset`: it can follow a link out of the folder.
+   - Check the wording of step 1's advice for a folder that already exists.
+   - Version 1.0.0, not 0.1.0, in `.VERSION`, the CHANGELOG and any test that names it: new software starts there (`../../claude/knowledge/releases-and-publishing.md`). Record it in DECISIONS.md.
+   - Then Contesta, a short run on 5.1 and 7, and Lawra on the licence and credits.
+3. **Step 4 waits for the human:** the Gallery.
 
 Not covered live: Ctrl+C or a power cut in the middle of a build, a full disk, an image that stays mounted after three tries, a real multi-edition ISO, an install from an ISO built on 7 with step 2's features, and physical hardware.
 
@@ -28,7 +33,11 @@ OWIC's H1 (HIGH: the guide's folders are writable by any account) must not be re
 
 `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1` and
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`.
-Last run 2026-12-27, lab client: 183 passed, 0 skipped, on 5.1 and 7.
+Last run 2026-12-27, lab client, Contesta at b6ef7e0: 183 passed, 0 failed, 0 skipped, exit 0, on 5.1 and 7. Take a clone for a test copy: `git archive` leaves `Tests/` out.
+
+### Noted, no change
+
+On 5.1, a syntax error in a one-line `build.json` logs up to 300 characters of it (Contesta's R2). No key holds a secret. The test "doesn't repeat the text of a build.json that can't be read" covers only several lines.
 
 ### Optional tests, not written
 
