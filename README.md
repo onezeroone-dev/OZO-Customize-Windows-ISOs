@@ -4,7 +4,7 @@ OZO Customize Windows ISOs builds customized Windows installer ISOs from a build
 
 It replaces [OZO Windows Installer Customizer](https://github.com/onezeroone-dev/OZO-Windows-Installer-Customizer).
 
-**Status:** in development; there is no release yet. This version adds an answer file and your own files to an ISO. Choosing the Windows edition, adding drivers and removing AppX packages come next.
+**Status:** in development; there is no release yet.
 
 **An ISO with an answer file can erase the disk of a computer that starts from it, without asking.** Try it on a virtual machine first.
 
@@ -14,7 +14,8 @@ It replaces [OZO Windows Installer Customizer](https://github.com/onezeroone-dev
 - The Deployment Tools of the [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install), in their default folder.
 - The PowerShell modules OZO 1.11.0, OZOLogger 1.2.1 and OZOFiles 1.4.0, or later.
 - A Windows installer ISO. The ISOs that the script builds start only on UEFI computers.
-- Free space for a copy of the source ISO on the Windows drive, and for the finished ISO in the output folder.
+- Free space for a copy of the source ISO on the Windows drive, and for the finished ISO in the output folder. Choosing an edition, adding drivers or removing AppX packages needs room on the Windows drive for a second `install.wim` too, and up to 2 GB more. The script checks this before it copies anything.
+- To add drivers or remove AppX packages, run the script on a version of Windows at least as new as the one on the ISO, because it uses the imaging tools (DISM) of the Windows it runs on.
 
 ## Installation
 
@@ -48,6 +49,11 @@ There is no release yet: clone the repository. The released script is planned fo
          "folders": [
            { "path": "files", "target": "/My Files" }
          ]
+       },
+       "image": {
+         "edition": "Windows 11 Pro",
+         "drivers": [ "drivers" ],
+         "removeAppx": [ "Microsoft.BingNews", "Microsoft.MicrosoftSolitaireCollection" ]
        }
      }
    }
@@ -77,8 +83,22 @@ The script returns the finished ISO as a file object. It exits with `0` when the
 | `windows` | Yes | What to change; `{}` changes nothing. |
 | `windows.media.answerFile` | No | The answer file. It goes to the ISO's root as `autounattend.xml`. |
 | `windows.media.folders` | No | A list of folders. The contents of `path` go to the folder `target` on the ISO; `/` is the ISO's root. |
+| `windows.image.edition` | No | The edition to keep: its name, such as `"Windows 11 Pro"`, or its index, a number. The ISO then holds only that edition. |
+| `windows.image.drivers` | No | A list of folders. Every driver in them and their subfolders is added to the edition. |
+| `windows.image.removeAppx` | No | A list of AppX packages to remove from the edition, by `DisplayName`. A name that the edition doesn't have only gives a warning. |
 
 Paths are inside the build folder and use `/`. Key names must match exactly, capitals included. If a key appears twice, the last one counts.
+
+### Editions, drivers and AppX packages
+
+- These keys need a source ISO with a `sources\install.wim`. The Media Creation Tool makes ISOs with an `install.esd`, which the script refuses; Microsoft's own ISO downloads have an `install.wim`.
+- `drivers` and `removeAppx` change one edition, so if the source ISO has several, name the one to keep in `edition`.
+- To list the editions, mount the source ISO and run `Get-WindowsImage -ImagePath "E:\sources\install.wim"`, with the drive letter it got. A wrong `edition` also makes the script list them.
+- The kept edition has index 1 on the new ISO. If your answer file chooses an edition by its index, change it to 1; a name still works.
+- Drivers must be in folders, with their `.inf` files: extract an `.exe`, `.msi` or `.cab` file first. They must be signed, or the script stops. Make sure that they are for the ISO's processor type, because Windows adds others without a warning. They are added to the installed Windows, not to Windows Setup, so they don't help Setup to find a disk or network.
+- To list the AppX packages of the Windows you are using, run `Get-AppxProvisionedPackage -Online | Select-Object -Property DisplayName`. If a name isn't in the image, the script's warning lists the image's packages.
+- Adding drivers or removing AppX packages takes several minutes, because Windows mounts and saves the whole edition.
+- If something fails, the script dismounts the edition without saving it, and then deletes its work folder. If the edition can't be dismounted, it keeps the folder and tells you what to run. Don't delete that folder while `Get-WindowsImage -Mounted` lists it.
 
 ### Good to know
 
@@ -91,7 +111,7 @@ Paths are inside the build folder and use `/`. Key names must match exactly, cap
 
 ## Running the tests
 
-The unit tests run the script on made-up builds, with stand-ins for the disk-image commands, `oscdimg` and the log, so they never mount or build an ISO. They need [Pester](https://pester.dev) 5.5 or later, and clones of OZO-PowerShell-Module, OZOLogger-PowerShell-Module and OZOFiles-PowerShell-Module beside this one. From the root of the repository, in a session that isn't elevated, run them in both PowerShell 7 and Windows PowerShell 5.1:
+The unit tests run the script on made-up builds, with stand-ins for the disk-image and Windows image commands, `oscdimg` and the log, so they never mount or build an ISO. They need [Pester](https://pester.dev) 5.5 or later, and clones of OZO-PowerShell-Module, OZOLogger-PowerShell-Module and OZOFiles-PowerShell-Module beside this one. From the root of the repository, in a session that isn't elevated, run them in both PowerShell 7 and Windows PowerShell 5.1:
 
 ```powershell
 pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1

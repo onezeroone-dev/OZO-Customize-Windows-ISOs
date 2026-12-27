@@ -22,7 +22,7 @@
     .SYNOPSIS
     Builds a customized Windows installer ISO from a source ISO and a build folder.
     .DESCRIPTION
-    The ozo-customize-windows-isos script reads build.json in a build folder, checks the source ISO against the SHA-256 hash given there, adds the build's answer file and folders to a copy of the source ISO's files, and saves a new ISO for UEFI computers in the output folder. It never changes the source ISO or the build folder, never replaces an existing ISO, and never asks a question unless you use -Confirm. It returns the finished ISO as a file object, writes its messages through OZOLogger, and exits with 0 when the ISO was built and 1 otherwise. An ISO with an answer file can erase the disk of a computer that starts from it, without asking.
+    The ozo-customize-windows-isos script reads build.json in a build folder, checks the source ISO against the SHA-256 hash given there, and works on a copy of the source ISO's files: it adds the build's answer file and folders, keeps only the Windows edition that the build names, adds its drivers to that edition and removes its AppX packages. It then saves a new ISO for UEFI computers in the output folder. It never changes the source ISO or the build folder, never replaces an existing ISO, and never asks a question unless you use -Confirm. It returns the finished ISO as a file object, writes its messages through OZOLogger, and exits with 0 when the ISO was built and 1 otherwise. An ISO with an answer file can erase the disk of a computer that starts from it, without asking.
     .PARAMETER BuildPath
     Specifies the build folder, which holds build.json and the files it names. Required.
     .PARAMETER SourcePath
@@ -46,7 +46,7 @@
     .LINK
     https://github.com/onezeroone-dev/OZO-Customize-Windows-ISOs/blob/main/README.md
     .NOTES
-    Run this script in an Administrator PowerShell session (Windows PowerShell 5.1 or PowerShell 7). It requires the Windows ADK Deployment Tools, in their default folder. While it works, it needs free space for a copy of the source ISO on the Windows drive, in a new folder in Windows\Temp that only administrators can open, and for the finished ISO in the output folder.
+    Run this script in an Administrator PowerShell session (Windows PowerShell 5.1 or PowerShell 7). It requires the Windows ADK Deployment Tools, in their default folder. While it works, it needs free space for a copy of the source ISO on the Windows drive, in a new folder in Windows\Temp that only administrators can open, and for the finished ISO in the output folder. Choosing an edition, adding drivers or removing AppX packages needs room for a second copy of install.wim in the work folder, and up to 2 GB more; the script checks the free space before it copies anything.
 
     Copyright (C) 2026 Andy Lievertz. SPDX-License-Identifier: GPL-3.0-only. This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 only. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See https://www.gnu.org/licenses/gpl-3.0.html for details.
 #>
@@ -94,7 +94,7 @@ Class Main {
                 $this.BuildISO($Build)
             } Else {
                 # ShouldProcess does not confirm, which isn't a failure; log it
-                $this.ozoLogger.Write(($Build.OutputISO + " was not built, because -WhatIf was used or the confirmation was declined."),"Information")
+                $this.ozoLogger.Write(($Build.OutputISO + " was not built, because -WhatIf was used or the confirmation was declined. Free space, and what the source ISO holds, such as its editions, are checked only when the ISO is built."),"Information")
                 $this.ExitCode = 0
             }
         } Finally {
@@ -243,9 +243,13 @@ Class OzoBuild {
     [String] $Sha256     = ""
     [String] $SourceFile = ""
     [String] $SourceISO  = ""
+    # PROPERTIES: Objects; the edition is a name, an index (Int32) or $null
+    [Object] $Edition = $null
     # PROPERTIES: Lists
+    [System.Collections.Generic.List[PSCustomObject]] $Drivers = @()
     [System.Collections.Generic.List[PSCustomObject]] $Folders = @()
     [System.Collections.Generic.List[String]] $Problems = @()
+    [System.Collections.Generic.List[String]] $RemoveAppx = @()
     [System.Collections.Generic.List[String]] $Warnings = @()
     # PROPERTIES: Streams
     Hidden [System.IO.Stream] $SourceStream = $null
@@ -319,7 +323,7 @@ Class OzoBuild {
         $Paths.Add($this.BuildDir)
         $Paths.Add([System.IO.Path]::Combine($this.BuildDir,"build.json"))
         # Iterate over the files and folders that build.json names; add the folders on the way to each, and everything inside a folder
-        ForEach ($Item in (@($this.AnswerFile) + @($this.Folders | ForEach-Object { $_.Path }) | Where-Object { $_ -ne "" })) {
+        ForEach ($Item in (@($this.AnswerFile) + @($this.Folders | ForEach-Object { $_.Path }) + @($this.Drivers | ForEach-Object { $_.Path }) | Where-Object { $_ -ne "" })) {
             [String] $Current = $this.BuildDir
             ForEach ($Part in $Item.Substring($this.BuildDir.TrimEnd("\").Length + 1).Split([Char]"\")) {
                 $Current = [System.IO.Path]::Combine($Current,$Part)
@@ -414,8 +418,8 @@ Class OzoBuild {
     # METHODS: ReadWindows method
     Hidden [Void] ReadWindows([Object]$Windows) {
         $this.CheckKeys($Windows,"windows.",@("media","image"),@())
-        # Determine if the build asks for image changes, which come in a later version
-        If ($this.Has($Windows,"image") -eq $true) { $this.Problems.Add("build.json: windows.image (edition, drivers and removeAppx) isn't supported yet. Remove it to build with this version.") }
+        # Determine if there is an image part
+        If ($this.HasObject($Windows,"image","windows.image") -eq $true) { $this.ReadImage($Windows.image) }
         # Determine if there is a media part
         If ($this.HasObject($Windows,"media","windows.media") -eq $true) {
             $Media = $Windows.media
@@ -426,6 +430,51 @@ Class OzoBuild {
             If ($this.Has($Media,"answerFile") -eq $true) { return }
         }
         $this.Warnings.Add("build.json has no windows.media.answerFile, so the ISO will install interactively, unless the source ISO or one of the build's folders holds an autounattend.xml.")
+    }
+    # METHODS: ReadImage method
+    Hidden [Void] ReadImage([Object]$Image) {
+        $this.CheckKeys($Image,"windows.image.",@("edition","drivers","removeAppx"),@())
+        # Determine if there is an edition; a string is always a name, and only a number is an index
+        If ($this.Has($Image,"edition") -eq $true) {
+            If ($Image.edition -is [String] -And [String]::IsNullOrWhiteSpace($Image.edition) -eq $false) {
+                $this.Edition = $Image.edition
+            } ElseIf (($Image.edition -is [Int32] -Or $Image.edition -is [Int64]) -And $Image.edition -ge 1 -And $Image.edition -le [Int32]::MaxValue) {
+                $this.Edition = [Int32]$Image.edition
+            } Else {
+                $this.Problems.Add("build.json: windows.image.edition must be the edition's name, such as ""Windows 11 Pro"", or its index, a whole number from 1.")
+            }
+        }
+        # Determine if there are driver folders
+        If ($this.Has($Image,"drivers") -eq $true) {
+            If ($Image.drivers -isnot [Array]) {
+                $this.Problems.Add("build.json: windows.image.drivers must be a list, [ ... ].")
+            } Else {
+                For ([Int32] $Index = 0; $Index -lt $Image.drivers.Count; $Index++) {
+                    [String] $Key = "windows.image.drivers[" + $Index + "]"
+                    [String] $Path = $this.GetPath($Image.drivers[$Index],$Key,$true)
+                    If ($Path -eq "") { continue }
+                    # Determine if the folder holds a driver; compare the extension, because the pattern *.inf also finds longer ones
+                    If (@([System.IO.Directory]::GetFiles($Path,"*",[System.IO.SearchOption]::AllDirectories) | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".inf" }).Count -eq 0) {
+                        $this.Problems.Add(("build.json: " + $Key + " has no .inf file in it or its subfolders, so it holds no driver that can be added: " + $Path + ". Extract the driver first if it is an .exe, .msi or .cab file."))
+                        continue
+                    }
+                    $this.Drivers.Add([PSCustomObject]@{ Path = $Path; Key = $Key })
+                }
+            }
+        }
+        # Determine if there are AppX packages to remove
+        If ($this.Has($Image,"removeAppx") -eq $true) {
+            If ($Image.removeAppx -isnot [Array] -Or @($Image.removeAppx | Where-Object { $_ -isnot [String] -Or [String]::IsNullOrWhiteSpace($_) -eq $true }).Count -gt 0) {
+                $this.Problems.Add("build.json: windows.image.removeAppx must be a list of package names, such as [ ""Microsoft.BingNews"" ].")
+            } Else {
+                $this.RemoveAppx.AddRange([String[]]@($Image.removeAppx))
+            }
+        }
+    }
+    # METHODS: ServicesImage method
+    [Boolean] ServicesImage() {
+        # Return whether the build changes what is inside a Windows image, so it has to be mounted
+        return ($this.Drivers.Count -gt 0 -Or $this.RemoveAppx.Count -gt 0)
     }
     # METHODS: ReadFolders method
     Hidden [Void] ReadFolders([Object]$List) {
@@ -519,10 +568,17 @@ Class OzoBuild {
 
 # OzoISO class; builds one ISO from a build that passed its checks
 Class OzoISO {
-    # PROPERTIES: Booleans
-    [Boolean] $Mounted   = $false
-    [Boolean] $Succeeded = $false
+    # PROPERTIES: Booleans; ImageMounted is true from just before the Windows image is mounted until Windows says that it isn't
+    [Boolean] $ImageMounted = $false
+    [Boolean] $Mounted      = $false
+    [Boolean] $Succeeded    = $false
+    # PROPERTIES: Constants; the room that a mounted Windows image and its changes take, measured at about 1 GB, with some to spare
+    static [Int64] $MountSpace = 2GB
+    # PROPERTIES: Numbers; ImageIndex stays 0 when the build doesn't change install.wim
+    [Int32] $ImageCount = 0
+    [Int32] $ImageIndex = 0
     # PROPERTIES: Strings
+    [String] $MountDir   = ""
     [String] $PartialISO = ""
     [String] $WorkDir    = ""
     # PROPERTIES: Lists
@@ -544,13 +600,15 @@ Class OzoISO {
         Try {
             If (
                 $this.CreateWorkDir($NewWorkDir,$MediaDir,$FilesDir) -eq $true -And
-                $this.CopySource($Build.SourceISO,$MediaDir) -eq $true -And
+                $this.CopySource($Build,$MediaDir) -eq $true -And
                 $this.DismountSource($Build.SourceISO) -eq $true -And
                 $this.AddFiles($Build,$MediaDir,$FilesDir) -eq $true -And
+                $this.ChangeImage($Build,$MediaDir,$FilesDir) -eq $true -And
                 $this.CreateISO($Build,$MediaDir) -eq $true -And
                 $this.PublishISO($Build.OutputISO) -eq $true
             ) { $this.Succeeded = $true }
         } Finally {
+            $null = $this.DismountImage()
             $null = $this.DismountSource($Build.SourceISO)
             $this.CleanUp()
         }
@@ -566,11 +624,17 @@ Class OzoISO {
     Hidden [Void] WarnLeftovers([String]$TempDir) {
         # Warn about work folders that a build stopped by a power cut or a closed window left; another build could still be using one, so never delete them
         Try {
-            ForEach ($Folder in [System.IO.Directory]::GetDirectories($TempDir,"ozo-customize-windows-isos.*")) { $this.Warnings.Add(("Found the work folder " + $Folder + ", which belongs to another build that is running or was interrupted. If no other build is running, delete it.")) }
+            ForEach ($Folder in [System.IO.Directory]::GetDirectories($TempDir,"ozo-customize-windows-isos.*")) { $this.Warnings.Add(("Found the work folder " + $Folder + ", which belongs to another build that is running or was interrupted. If no other build is running, " + [OzoISO]::GetDismountAdvice([System.IO.Path]::Combine($Folder,"mount")) + "delete it.")) }
         } Catch {
             # Failure; the work folder can't be created either, and that failure is recorded
             $null = $_
         }
+    }
+    # METHODS: GetDismountAdvice static method
+    static [String] GetDismountAdvice([String]$Folder) {
+        # Return what to run before a work folder is deleted, or an empty string if no Windows image was ever mounted in it
+        If ([System.IO.Directory]::Exists($Folder) -eq $false) { return "" }
+        return ("run Dismount-WindowsImage -Path '" + $Folder.Replace("'","''") + "' -Discard if Get-WindowsImage -Mounted lists that folder, and only then ")
     }
     # METHODS: CreateWorkDir method
     Hidden [Boolean] CreateWorkDir([String]$NewWorkDir,[String]$MediaDir,[String]$FilesDir) {
@@ -588,7 +652,8 @@ Class OzoISO {
         }
     }
     # METHODS: CopySource method
-    Hidden [Boolean] CopySource([String]$SourceISO,[String]$MediaDir) {
+    Hidden [Boolean] CopySource([OzoBuild]$Build,[String]$MediaDir) {
+        [String] $SourceISO = $Build.SourceISO
         # Try to mount the source ISO without a drive letter, and copy its files from the volume's own path
         Try {
             # Determine if it isn't mounted yet; if it is, someone else mounted it, so use it and leave it mounted
@@ -599,6 +664,8 @@ Class OzoISO {
             [String] $Volume = (Get-DiskImage -ImagePath $SourceISO -ErrorAction Stop | Get-Volume -ErrorAction Stop).Path
             [String[]] $Items = @(Get-ChildItem -LiteralPath $Volume -Force -ErrorAction Stop | ForEach-Object { $_.FullName })
             If ($Items.Count -eq 0) { throw "the ISO holds no files" }
+            # Determine if the image or the free space doesn't suit the build; each check records its own problem, before the long copy
+            If ($this.CheckImage($Build,$Volume) -eq $false -Or $this.CheckSpace($Build,$Volume) -eq $false) { return $false }
             Copy-Item -Force -Recurse -LiteralPath $Items -Destination $MediaDir -ErrorAction Stop
         } Catch {
             # Failure; record it
@@ -611,6 +678,185 @@ Class OzoISO {
             return $false
         }
         return $true
+    }
+    # METHODS: CheckImage method
+    Hidden [Boolean] CheckImage([OzoBuild]$Build,[String]$Volume) {
+        # Determine if the build asks for nothing that concerns install.wim; leave the file alone
+        If ($null -eq $Build.Edition -And $Build.ServicesImage() -eq $false) { return $true }
+        # Determine if the source ISO has no install.wim; an .esd file can't be mounted, and .swm files are one image in several parts
+        [String] $Sources = [System.IO.Path]::Combine($Volume,"sources")
+        [String[]] $Names = @(Get-ChildItem -LiteralPath $Volume -Force -ErrorAction Stop | Where-Object { $_.Name -eq "sources" } | ForEach-Object { Get-ChildItem -LiteralPath $Sources -Force -ErrorAction Stop } | Where-Object { $_.Name -match '\Ainstall[0-9]*\.(wim|esd|swm)\z' } | ForEach-Object { $_.Name })
+        If (@($Names | Where-Object { $_ -eq "install.wim" }).Count -eq 0) {
+            [String] $Has = "no Windows image that this script knows"
+            If ($Names.Count -gt 0) { $Has = "sources\" + ($Names -join ", sources\") + ", which this script can't change" }
+            $this.Problems.Add(("The source ISO has no sources\install.wim, which windows.image needs; it has " + $Has + ". Use an ISO with an install.wim, such as Microsoft's own ISO download (the Media Creation Tool makes an install.esd), or remove windows.image from build.json."))
+            return $false
+        }
+        # Get the editions, and the one that the build asks for; -eq ignores case
+        [Object[]] $Images = @(Get-WindowsImage -ImagePath ([System.IO.Path]::Combine($Sources,"install.wim")) -ErrorAction Stop)
+        [String] $List = (@($Images | ForEach-Object { [String]$_.ImageIndex + " = " + $_.ImageName }) -join ", ")
+        [Object[]] $Found = $Images
+        If ($Build.Edition -is [String]) {
+            $Found = @($Images | Where-Object { $_.ImageName -eq $Build.Edition })
+        } ElseIf ($null -ne $Build.Edition) {
+            $Found = @($Images | Where-Object { $_.ImageIndex -eq $Build.Edition })
+        }
+        # Determine if there isn't exactly one
+        If ($Found.Count -ne 1) {
+            [String] $Problem = ("build.json: the source ISO has no edition " + $Build.Edition + ", which windows.image.edition asks for.")
+            If ($null -eq $Build.Edition) {
+                $Problem = "build.json: windows.image has drivers or removeAppx, but no edition, and the source ISO has several. Add windows.image.edition, which also removes the other editions from the ISO."
+            } ElseIf ($Found.Count -gt 1) {
+                $Problem = ("build.json: the source ISO has more than one edition named " + $Build.Edition + ". Give the index of the right one as windows.image.edition.")
+            }
+            $this.Problems.Add(($Problem + " The source ISO has: " + $List + "."))
+            return $false
+        }
+        $this.ImageCount = $Images.Count
+        $this.ImageIndex = $Found[0].ImageIndex
+        return $true
+    }
+    # METHODS: CheckSpace method
+    Hidden [Boolean] CheckSpace([OzoBuild]$Build,[String]$Volume) {
+        # Add up what the build writes in the work folder and in the output folder; the build's own folders are copied to the work folder first
+        [Int64] $Source = [System.IO.FileInfo]::new($Build.SourceISO).Length
+        [Int64] $Own = 0
+        ForEach ($Folder in (@($Build.Folders) + @($Build.Drivers) | Where-Object { $null -ne $_ })) {
+            ForEach ($File in [System.IO.DirectoryInfo]::new($Folder.Path).GetFiles("*",[System.IO.SearchOption]::AllDirectories)) { $Own += $File.Length }
+        }
+        [Int64] $WorkNeed = $Source + $Own
+        [Int64] $OutputNeed = $Source + $Own
+        # Determine if install.wim is written a second time, and if an image is mounted, whose changed files are kept beside it until it is saved
+        If ($this.ImageIndex -gt 0 -And ($Build.ServicesImage() -eq $true -Or $this.ImageCount -gt 1)) {
+            $WorkNeed += (Get-Item -LiteralPath ([System.IO.Path]::Combine($Volume,"sources\install.wim")) -Force -ErrorAction Stop).Length
+            If ($Build.ServicesImage() -eq $true) { $WorkNeed += [OzoISO]::MountSpace }
+        }
+        # Get the drives; one that Windows can't measure, such as a network share, isn't checked, and fails with its own error if it fills up
+        $WorkDrive = Get-Volume -FilePath $this.WorkDir -ErrorAction SilentlyContinue
+        $OutputDrive = Get-Volume -FilePath $Build.OutputDir -ErrorAction SilentlyContinue
+        # Determine if both folders are on one drive, which then needs room for both
+        If ($null -ne $WorkDrive -And $null -ne $OutputDrive -And $WorkDrive.Path -eq $OutputDrive.Path) {
+            $WorkNeed += $OutputNeed
+            $OutputDrive = $null
+        }
+        [Boolean] $Enough = $true
+        ForEach ($Check in @(
+            [PSCustomObject]@{ Drive = $WorkDrive; Need = $WorkNeed; Folder = $this.WorkDir }
+            [PSCustomObject]@{ Drive = $OutputDrive; Need = $OutputNeed; Folder = $Build.OutputDir }
+        )) {
+            If ($null -eq $Check.Drive -Or $Check.Drive.SizeRemaining -ge $Check.Need) { continue }
+            $this.Problems.Add(("Not enough free space on the drive that holds " + $Check.Folder + ": the build needs about " + [OzoISO]::FormatSize($Check.Need) + ", and " + [OzoISO]::FormatSize($Check.Drive.SizeRemaining) + " is free."))
+            $Enough = $false
+        }
+        return $Enough
+    }
+    # METHODS: FormatSize static method
+    static [String] FormatSize([Int64]$Bytes) {
+        # Return a size in GB with one decimal
+        return (($Bytes / 1GB).ToString("0.0",[System.Globalization.CultureInfo]::InvariantCulture) + " GB")
+    }
+    # METHODS: ChangeImage method
+    Hidden [Boolean] ChangeImage([OzoBuild]$Build,[String]$MediaDir,[String]$FilesDir) {
+        # Determine if there is nothing to do: the build doesn't concern install.wim, or asks only for the one edition that is there
+        If ($this.ImageIndex -eq 0 -Or ($Build.ServicesImage() -eq $false -And $this.ImageCount -eq 1)) { return $true }
+        [String] $Image = [System.IO.Path]::Combine($MediaDir,"sources\install.wim")
+        [String] $NewImage = [System.IO.Path]::Combine($this.WorkDir,"install.wim")
+        [String] $Scratch = [System.IO.Path]::Combine($this.WorkDir,"scratch")
+        [String] $Step = ""
+        Try {
+            $Step = "preparing install.wim"
+            $null = [System.IO.Directory]::CreateDirectory($Scratch)
+            # Clear the read-only attribute, which files copied from an ISO have; Windows won't mount a read-only image for changes
+            [System.IO.File]::SetAttributes($Image,[System.IO.FileAttributes]::Normal)
+            # Determine if the inside of the image changes; if not, the export below is enough
+            If ($Build.ServicesImage() -eq $true) {
+                # Copy the driver folders first, so what is added can't change after the check for links
+                For ([Int32] $Index = 0; $Index -lt $Build.Drivers.Count; $Index++) {
+                    $Step = "copying the drivers of " + $Build.Drivers[$Index].Key
+                    $this.CopyBuildItem($Build.Drivers[$Index].Path,[System.IO.Path]::Combine($FilesDir,("driver" + $Index)),"/E")
+                }
+                $Step = "mounting the Windows image"
+                [String] $NewMountDir = [System.IO.Path]::Combine($this.WorkDir,"mount")
+                $null = [System.IO.Directory]::CreateDirectory($NewMountDir)
+                $this.MountDir = $NewMountDir
+                # Set this first, because a mount that fails halfway can leave something to dismount
+                $this.ImageMounted = $true
+                $null = Mount-WindowsImage -ImagePath $Image -Index $this.ImageIndex -Path $this.MountDir -ScratchDirectory $Scratch -ErrorAction Stop
+                $Step = "removing AppX packages"
+                $this.RemovePackages($Build.RemoveAppx,$Scratch)
+                For ([Int32] $Index = 0; $Index -lt $Build.Drivers.Count; $Index++) {
+                    $Step = "adding the drivers of " + $Build.Drivers[$Index].Key
+                    $this.AddDrivers($Build.Drivers[$Index],[System.IO.Path]::Combine($FilesDir,("driver" + $Index)),$Scratch)
+                }
+                $Step = "saving the Windows image"
+                $null = Dismount-WindowsImage -Path $this.MountDir -Save -ScratchDirectory $Scratch -ErrorAction Stop
+                # Determine if Windows still lists the image as mounted, although it was saved; the method records its own failure
+                If ($this.DismountImage() -eq $false) { return $false }
+            }
+            # Export the edition to a new file, which leaves the other editions and the space of removed files behind, and put it in place of the old one
+            $Step = "exporting the edition to a new install.wim"
+            $null = Export-WindowsImage -SourceImagePath $Image -SourceIndex $this.ImageIndex -DestinationImagePath $NewImage -ScratchDirectory $Scratch -ErrorAction Stop
+            [System.IO.File]::Delete($Image)
+            [System.IO.File]::Move($NewImage,$Image)
+            return $true
+        } Catch {
+            # Failure; record it with Windows' own reason
+            $this.Problems.Add(("Couldn't change the Windows image, while " + $Step + ": " + [OzoISO]::GetMessage($_)))
+            return $false
+        }
+    }
+    # METHODS: GetMessage static method
+    static [String] GetMessage([System.Management.Automation.ErrorRecord]$Failure) {
+        # Return the error's own text on one line; the imaging commands spread theirs over several
+        return (([String]$Failure) -replace '\s+',' ').Trim()
+    }
+    # METHODS: RemovePackages method
+    Hidden [Void] RemovePackages([System.Collections.Generic.List[String]]$Names,[String]$Scratch) {
+        # Determine if there is nothing to remove
+        If ($Names.Count -eq 0) { return }
+        [Object[]] $Packages = @(Get-AppxProvisionedPackage -Path $this.MountDir -ScratchDirectory $Scratch -ErrorAction Stop)
+        [System.Collections.Generic.List[String]] $Missing = @()
+        # Iterate over the names, each once; Sort-Object -Unique ignores case, as DisplayName does
+        ForEach ($Name in @($Names | Sort-Object -Unique)) {
+            [Object[]] $Found = @($Packages | Where-Object { $_.DisplayName -eq $Name })
+            If ($Found.Count -eq 0) { $Missing.Add($Name) }
+            ForEach ($Package in $Found) { $null = Remove-AppxProvisionedPackage -Path $this.MountDir -PackageName $Package.PackageName -ScratchDirectory $Scratch -ErrorAction Stop }
+        }
+        # Determine if there are names that the image doesn't have; only warn (the human, 2026-12-26)
+        If ($Missing.Count -gt 0) { $this.Warnings.Add(("windows.image.removeAppx: the Windows image has no " + ($Missing -join ", ") + ", so nothing was removed for it. The image had: " + (@($Packages | ForEach-Object { $_.DisplayName } | Sort-Object -Unique) -join ", ") + ".")) }
+    }
+    # METHODS: AddDrivers method
+    Hidden [Void] AddDrivers([PSCustomObject]$Folder,[String]$CopyDir,[String]$Scratch) {
+        [String[]] $Added = @(Add-WindowsDriver -Path $this.MountDir -Driver $CopyDir -Recurse -ScratchDirectory $Scratch -ErrorAction Stop | ForEach-Object { $_.Driver })
+        # Determine if any of them isn't signed; Windows adds most of those without an error, but 64-bit Windows then doesn't load them
+        [String[]] $Unsigned = @(Get-WindowsDriver -Path $this.MountDir -ScratchDirectory $Scratch -ErrorAction Stop | Where-Object { [Array]::IndexOf($Added,$_.Driver) -ge 0 -And [String]$_.DriverSignature -eq "Unsigned" } | ForEach-Object { [System.IO.Path]::GetFileName($_.OriginalFileName) })
+        If ($Unsigned.Count -gt 0) { throw ("Windows says that these drivers aren't signed, or were changed after signing: " + ($Unsigned -join ", ") + ". Get signed ones from the hardware's maker.") }
+    }
+    # METHODS: DismountImage method
+    Hidden [Boolean] DismountImage() {
+        # Discard the mounted image, if there is one, and return whether nothing is mounted any more; ask Windows instead of trusting the step that failed
+        [String] $Reason = ""
+        For ([Int32] $Try = 1; $this.ImageMounted -eq $true -And $Try -le 3; $Try++) {
+            Try {
+                # Determine if Windows doesn't list the folder; nothing is mounted there
+                If (@(Get-WindowsImage -Mounted -ErrorAction Stop | Where-Object { $_.Path -eq $this.MountDir }).Count -eq 0) {
+                    $this.ImageMounted = $false
+                    continue
+                }
+                # Wait before another try, because a virus scanner or an open window can hold a file for a while
+                If ($Try -gt 1) { Start-Sleep -Seconds 5 }
+                $null = Dismount-WindowsImage -Path $this.MountDir -Discard -ErrorAction Stop
+                $this.ImageMounted = $false
+            } Catch {
+                # Failure; keep the reason and try again
+                $Reason = [OzoISO]::GetMessage($_)
+            }
+        }
+        If ($this.ImageMounted -eq $false) { return $true }
+        # Record what to do by hand, once; the clean-up tries again
+        [String] $Start = ("Couldn't dismount the Windows image in " + $this.MountDir)
+        If (@($this.Problems | Where-Object { $_.StartsWith($Start) }).Count -eq 0) { $this.Problems.Add(($Start + ": " + $Reason + " Close any program that uses files there, then run Dismount-WindowsImage -Path '" + $this.MountDir.Replace("'","''") + "' -Discard. If that fails, restart the computer and run Clear-WindowsCorruptMountPoint. Delete " + $this.WorkDir + " only when Get-WindowsImage -Mounted no longer lists the folder.")) }
+        return $false
     }
     # METHODS: DismountSource method
     Hidden [Boolean] DismountSource([String]$SourceISO) {
@@ -747,7 +993,10 @@ Class OzoISO {
     # METHODS: CleanUp method
     Hidden [Void] CleanUp() {
         # Try to remove the unfinished ISO and the work folder; a failure is a warning, because it doesn't change whether the ISO was built
-        ForEach ($Path in @($this.PartialISO,$this.WorkDir)) {
+        [String[]] $Paths = @($this.PartialISO,$this.WorkDir)
+        # Determine if a Windows image is still mounted; never delete anything under it, because that can damage the image and leave a mount that is hard to remove
+        If ($this.ImageMounted -eq $true) { $Paths = @($this.PartialISO) }
+        ForEach ($Path in $Paths) {
             Try {
                 If ($Path -ne "" -And [OzoPath]::TestEntry($Path) -eq $true) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop }
             } Catch {

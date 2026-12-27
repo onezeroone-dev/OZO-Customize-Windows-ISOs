@@ -39,7 +39,7 @@ BeforeAll {
 }
 AfterAll {
     # Remove the fakes; importing the modules again in a later test file brings the real functions back
-    ForEach ($Name in @("Reset-OZOTest", "New-OZOLogger", "Get-DiskImage", "Mount-DiskImage", "Dismount-DiskImage", "Get-Volume", "New-OZOAdminOnlyDirectorySecurity", "Invoke-OZOCapturedProcess", "New-OZOTestCopy")) { Remove-Item -Path ("Function:\" + $Name) -ErrorAction SilentlyContinue }
+    ForEach ($Name in @("Reset-OZOTest", "New-OZOLogger", "Get-DiskImage", "Mount-DiskImage", "Dismount-DiskImage", "Get-Volume", "Invoke-OZOTestDism", "Get-WindowsImage", "Mount-WindowsImage", "Dismount-WindowsImage", "Export-WindowsImage", "Add-WindowsDriver", "Get-WindowsDriver", "Get-AppxProvisionedPackage", "Remove-AppxProvisionedPackage", "Start-Sleep", "New-OZOAdminOnlyDirectorySecurity", "Invoke-OZOCapturedProcess", "New-OZOTestCopy")) { Remove-Item -Path ("Function:\" + $Name) -ErrorAction SilentlyContinue }
 }
 
 Describe "ozo-customize-windows-isos.ps1" {
@@ -68,6 +68,7 @@ Describe "ozo-customize-windows-isos.ps1" {
         @(Get-ChildItem -LiteralPath ($script:Root + "\windows\Temp") -Force | Where-Object { $_.Name -notlike "*.OZO.Test" }).Count | Should -Be 0
         @(Get-ChildItem -LiteralPath $script:Out -Filter "*.partial.iso").Count | Should -Be 0
         @($global:OZOTest.Calls | Where-Object { $_ -like "mount *" }).Count | Should -Be @($global:OZOTest.Calls | Where-Object { $_ -like "dismount *" }).Count
+        $global:OZOTest.Dism.Mounted | Should -Be ""
     }
 
     Context "Building" {
@@ -129,6 +130,202 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run.Log | Should -Match ([Regex]::Escape("Found the work folder " + $Left))
             [System.IO.Directory]::Exists($Left) | Should -BeTrue
             [System.IO.Directory]::Delete($Left)
+        }
+    }
+
+    Context "Free space" {
+        # The source ISO is 6 bytes; the messages round to 0.0 GB
+        It "refuses to copy anything when <Name>" -ForEach @(
+            @{ Name = "the work folder's drive is too small"; Free = @{ work = @("C", 5); output = @("D", 1TB) }; Text = "that holds .*\\windows\\Temp\\ozo-customize-windows-isos\.\S+: the build needs about 0\.0 GB, and 0\.0 GB is free\." }
+            @{ Name = "the output folder's drive is too small"; Free = @{ work = @("C", 1TB); output = @("D", 5) }; Text = "that holds .*\\out dir: the build needs" }
+            @{ Name = "one drive can't hold both copies"; Free = @{ work = @("C", 11); output = @("C", 11) }; Text = "that holds .*\\windows\\Temp\\" }
+        ) {
+            $global:OZOTest.Free = $Free
+            $Run = Invoke-Build -Json (Get-Json)
+            $Run.Code | Should -Be 1
+            @($Run.Log -split "`n" | Where-Object { $_ -match "^Error: Not enough free space" }).Count | Should -Be 1
+            $Run.Log | Should -Match ("Not enough free space on the drive " + $Text)
+            $global:OZOTest.Calls -join "`n" | Should -Not -Match "oscdimg"
+        }
+        It "builds with exactly enough, and doesn't check a drive that Windows can't measure" {
+            $global:OZOTest.Free = @{ work = @("C", 6); output = $null }
+            (Invoke-Build -Json (Get-Json)).Code | Should -Be 0
+        }
+        It "counts install.wim and the mounted image: <Name>" -ForEach @(
+            @{ Name = "another edition only"; Image = '"edition": 2'; Need = 9 }
+            @{ Name = "an AppX package"; Image = '"edition": 2, "removeAppx": [ "Microsoft.Paint" ]'; Need = (9 + 2GB) }
+            @{ Name = "a driver of 4 bytes"; Image = '"edition": 2, "drivers": [ "drivers" ]'; Need = (13 + 2GB) }
+        ) {
+            Write-File -Path ($script:Build + "\drivers\net\net.inf") -Text "text"
+            $Json = Get-Json -Windows ('{ "image": { ' + $Image + ' } }')
+            $global:OZOTest.Free = @{ work = @("C", ($Need - 1)); output = $null }
+            $Run = Invoke-Build -Json $Json
+            $Run.Log | Should -Match "Not enough free space"
+            $Run.Code | Should -Be 1
+            $global:OZOTest.Free = @{ work = @("C", $Need); output = $null }
+            (Invoke-Build -Json $Json).Code | Should -Be 0
+        }
+    }
+
+    Context "The Windows image" {
+        BeforeEach {
+            Write-File -Path ($script:Build + "\drivers\net\net.inf")
+            Write-File -Path ($script:Build + "\drivers\net\net.sys")
+            Write-File -Path ($script:Build + "\drivers\usb.INF")
+            Write-File -Path ($script:Build + "\more drivers\gpu.inf")
+            # Files on a mounted ISO are read-only, and so are their copies
+            (Get-Item -LiteralPath ($script:Root + "\volume\sources\install.wim")).IsReadOnly = $true
+            # Return what was done to the Windows image, in order
+            Function Get-ImageCall { @($global:OZOTest.Calls | Where-Object { $_ -notmatch "^(admin-only|mount |dismount |oscdimg |editions )" }) }
+            $script:FullImage = '{ "image": { "edition": "Windows 11 Pro", "drivers": [ "drivers", "more drivers" ], "removeAppx": [ "Microsoft.Paint" ] } }'
+        }
+        It "never reads, mounts or changes install.wim when the build asks for nothing there: <Image>" -ForEach @(
+            @{ Image = '{}' }, @{ Image = '{ "image": {} }' }, @{ Image = '{ "image": { "drivers": [], "removeAppx": [] } }' }
+        ) {
+            (Invoke-Build -Json (Get-Json -Windows $Image)).Code | Should -Be 0
+            @($global:OZOTest.Calls | Where-Object { $_ -notmatch "^(admin-only|mount |dismount |oscdimg )" }).Count | Should -Be 0
+            $global:OZOTest.Media | Should -Contain "sources\install.wim=wim"
+        }
+        It "keeps only the edition with the name or index <Edition>" -ForEach @(
+            @{ Edition = '"Windows 11 Pro"' }, @{ Edition = '"windows 11 PRO"' }, @{ Edition = '2' }
+        ) {
+            $Run = Invoke-Build -Json (Get-Json -Windows ('{ "image": { "edition": ' + $Edition + ' } }'))
+            $Run.Log | Should -Not -Match "(?m)^Error"
+            $Run.Code | Should -Be 0
+            Get-ImageCall | Should -Be @("export 2")
+            $global:OZOTest.Media | Should -Contain "sources\install.wim=wim+only2"
+        }
+        It "leaves install.wim as it is when it holds only the edition asked for" {
+            $global:OZOTest.Dism.Images = @("Windows 11 Pro")
+            (Invoke-Build -Json (Get-Json -Windows '{ "image": { "edition": "Windows 11 Pro" } }')).Code | Should -Be 0
+            @(Get-ImageCall).Count | Should -Be 0
+            $global:OZOTest.Media | Should -Contain "sources\install.wim=wim"
+        }
+        It "removes packages, adds the drivers with their subfolders, saves, then exports" {
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Log | Should -Not -Match "(?m)^Error"
+            $Run.Code | Should -Be 0
+            Get-ImageCall | Should -Be @("mount-image 2", "packages", "remove Microsoft.Paint_1.0_x64", "driver net.inf", "driver usb.INF", "driver gpu.inf", "save", "export 2")
+            $global:OZOTest.Media | Should -Contain "sources\install.wim=wim+saved+only2"
+        }
+        It "changes the only image of an ISO without an edition in build.json" {
+            $global:OZOTest.Dism.Images = @("Windows 11 Pro")
+            (Invoke-Build -Json (Get-Json -Windows '{ "image": { "drivers": [ "drivers" ] } }')).Code | Should -Be 0
+            $global:OZOTest.Media | Should -Contain "sources\install.wim=wim+saved+only1"
+        }
+        It "only warns about AppX names that aren't in the image, ignores case, and removes a name given twice once" {
+            $Run = Invoke-Build -Json (Get-Json -Windows '{ "image": { "edition": 2, "removeAppx": [ "microsoft.PAINT", "OZO.Test.None", "Microsoft.Paint", "ozo.test.none" ] } }')
+            $Run.Code | Should -Be 0
+            $Run.Log | Should -Match "(?mi)^Warning: windows\.image\.removeAppx: the Windows image has no OZO\.Test\.None, so nothing was removed for it\. The image had: Microsoft\.BingNews, Microsoft\.Paint\.$"
+            @(Get-ImageCall | Where-Object { $_ -like "remove *" }) | Should -Be @("remove Microsoft.Paint_1.0_x64")
+        }
+        It "refuses before the copy, listing the editions: <Name>" -ForEach @(
+            @{ Name = "an unknown name"; Image = '"edition": "Windows 12"'; Text = "the source ISO has no edition Windows 12, .* The source ISO has: 1 = Windows 11 Home, 2 = Windows 11 Pro, 3 = Windows 11 Enterprise\." }
+            @{ Name = "an unknown index"; Image = '"edition": 4'; Text = "the source ISO has no edition 4, .* 3 = Windows 11 Enterprise\." }
+            @{ Name = "an index as a string, which is a name"; Image = '"edition": "2"'; Text = "the source ISO has no edition 2, " }
+            @{ Name = "drivers without an edition"; Image = '"drivers": [ "drivers" ]'; Text = "drivers or removeAppx, but no edition, .* 2 = Windows 11 Pro" }
+            @{ Name = "removeAppx without an edition"; Image = '"removeAppx": [ "Microsoft.Paint" ]'; Text = "drivers or removeAppx, but no edition, .* 2 = Windows 11 Pro" }
+        ) {
+            $Run = Invoke-Build -Json (Get-Json -Windows ('{ "image": { ' + $Image + ' } }'))
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Error: build\.json: .*" + $Text)
+            $global:OZOTest.Dism.CopiedBefore | Should -Be 0
+            @(Get-ImageCall).Count | Should -Be 0
+        }
+        It "asks for the index when two editions have the name" {
+            $global:OZOTest.Dism.Images = @("Windows 11 Pro", "Windows 11 Pro")
+            $Run = Invoke-Build -Json (Get-Json -Windows '{ "image": { "edition": "Windows 11 Pro" } }')
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match "more than one edition named Windows 11 Pro\. Give the index"
+        }
+        It "refuses an ISO without an install.wim, in plain words: <Name>" -ForEach @(
+            @{ Name = "install.esd"; New = "install.esd"; Text = "it has sources\\install\.esd, which this script can't change\. Use an ISO with an install\.wim" }
+            @{ Name = "install.swm"; New = "install.swm"; Text = "it has sources\\install\.swm, which this script can't change" }
+            @{ Name = "none"; New = "other.bin"; Text = "it has no Windows image that this script knows" }
+        ) {
+            Rename-Item -LiteralPath ($script:Root + "\volume\sources\install.wim") -NewName $New
+            $Run = Invoke-Build -Json (Get-Json -Windows '{ "image": { "edition": 1 } }')
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Error: The source ISO has no sources\\install\.wim, which windows\.image needs; " + $Text)
+            # Without windows.image, the same ISO still builds
+            Reset-OZOTest
+            (Invoke-Build -Json (Get-Json)).Code | Should -Be 0
+        }
+        It "dismounts without saving, cleans up and gives DISM's reason on one line when it fails to <Call>" -ForEach @(
+            @{ Call = "mount-image"; Step = "mounting the Windows image" }
+            @{ Call = "packages"; Step = "removing AppX packages" }
+            @{ Call = "remove"; Step = "removing AppX packages" }
+            @{ Call = "driver"; Step = "adding the drivers of windows\.image\.drivers\[0\]" }
+            @{ Call = "save"; Step = "saving the Windows image" }
+        ) {
+            $global:OZOTest.Dism.Fail = @{ $Call = "OZO Test reason.`r`nSecond line.`r`n" }
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Error: Couldn't change the Windows image, while " + $Step + ": OZO Test reason\. Second line\.$")
+            (Get-ImageCall)[-1] | Should -Be "discard"
+            $global:OZOTest.Calls -join "`n" | Should -Not -Match "oscdimg|export"
+            [System.IO.File]::Exists($script:ISO) | Should -BeFalse
+        }
+        It "cleans up when the export fails, with nothing left to dismount" {
+            $global:OZOTest.Dism.Fail = @{ export = "OZO Test reason" }
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match "while exporting the edition to a new install\.wim: OZO Test reason"
+            (Get-ImageCall)[-1] | Should -Be "export 2"
+        }
+        It "refuses a driver that isn't signed, although DISM added it" {
+            $global:OZOTest.Dism.Unsigned = @("gpu.inf")
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match "while adding the drivers of windows\.image\.drivers\[1\]: Windows says that these drivers aren't signed, or were changed after signing: gpu\.inf\."
+            (Get-ImageCall)[-1] | Should -Be "discard"
+        }
+        It "tries a failed dismount again" {
+            $global:OZOTest.Dism.Fail = @{ driver = "OZO Test reason" }
+            $global:OZOTest.Dism.BadDiscards = 2
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Not -Match "Couldn't dismount"
+            @(Get-ImageCall)[-5..-1] | Should -Be @("discard failed", "sleep 5", "discard failed", "sleep 5", "discard")
+        }
+        It "deletes nothing under an image that stays mounted, and says what to run: <Name>" -ForEach @(
+            @{ Name = "the dismount fails"; Bad = 99; List = "" }
+            @{ Name = "Windows can't list the mounted images"; Bad = 0; List = "OZO Test list" }
+        ) {
+            $global:OZOTest.Dism.Fail = @{ driver = "OZO Test reason" }
+            If ($List -ne "") { $global:OZOTest.Dism.Fail["list"] = $List }
+            $global:OZOTest.Dism.BadDiscards = $Bad
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Mounted = $global:OZOTest.Dism.Mounted
+            $Work = [System.IO.Path]::GetDirectoryName($Mounted)
+            Try {
+                $Run.Code | Should -Be 1
+                [System.IO.File]::Exists($Mounted + "\mounted.txt") | Should -BeTrue
+                [System.IO.File]::Exists($Work + "\media\sources\install.wim") | Should -BeTrue
+                @($Run.Log -split "`n" | Where-Object { $_ -match "Couldn't dismount" }).Count | Should -Be 1
+                $Run.Log | Should -Match ([Regex]::Escape("then run Dismount-WindowsImage -Path '" + $Mounted + "' -Discard."))
+                $Run.Log | Should -Match ([Regex]::Escape("Delete " + $Work + " only when"))
+                # The next build names the folder, and says to dismount it before deleting it
+                Reset-OZOTest
+                (Invoke-Build -Json (Get-Json)).Log | Should -Match ([Regex]::Escape("If no other build is running, run Dismount-WindowsImage -Path '" + $Mounted + "' -Discard if Get-WindowsImage -Mounted lists that folder, and only then delete it."))
+            } Finally {
+                $global:OZOTest.Dism.Mounted = ""
+                Remove-Item -LiteralPath $Work -Recurse -Force
+            }
+        }
+        It "refuses a link that appears in a driver folder after it was checked, before mounting" {
+            $global:OZOTest.OnCopy = [ScriptBlock]::Create('Param ($Line) $To = [Regex]::Matches($Line, ''"([^"]+)"'')[1].Groups[1].Value; $null = cmd.exe /c mklink /J ($To + "\link") $env:SystemRoot')
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match "while copying the drivers of windows\.image\.drivers\[0\]: a junction or symbolic link was copied"
+            @(Get-ImageCall).Count | Should -Be 0
+            Test-Path -LiteralPath ($env:SystemRoot + "\System32") | Should -BeTrue
+        }
+        It "changes nothing with -WhatIf, and says that the source ISO wasn't looked into" {
+            $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage) -Extra @{ WhatIf = $true }
+            $Run.Code | Should -Be 0
+            $global:OZOTest.Calls.Count | Should -Be 0
+            $Run.Log | Should -Match "such as its editions, are checked only when the ISO is built"
         }
     }
 
@@ -256,10 +453,13 @@ Describe "ozo-customize-windows-isos.ps1" {
             @{ Item = "build dir\answers"; Text = "what goes into the ISO" }
             @{ Item = "build dir\answers\client.xml"; Text = "what goes into the ISO" }
             @{ Item = "build dir\files\sub\two.txt"; Text = "what goes into the ISO" }
+            @{ Item = "build dir\drivers"; Text = "what goes into the ISO" }
+            @{ Item = "build dir\drivers\net\net.inf"; Text = "what goes into the ISO" }
             @{ Item = "source.iso"; Text = "replace the source ISO" }
             @{ Item = "out dir"; Text = "change or replace the finished ISO" }
         ) {
-            $Json = Get-Json -Windows '{ "media": { "answerFile": "answers/client.xml", "folders": [ { "path": "files", "target": "/x" } ] } }'
+            Write-File -Path ($script:Build + "\drivers\net\net.inf")
+            $Json = Get-Json -Windows '{ "media": { "answerFile": "answers/client.xml", "folders": [ { "path": "files", "target": "/x" } ] }, "image": { "drivers": [ "drivers" ] } }'
             Write-File -Path ($script:Build + "\build.json") -Text $Json
             $Path = $script:Root + "\" + $Item
             # Give the Guests group, which no test account is in, write access; it inherits downwards from a folder
@@ -298,7 +498,19 @@ Describe "ozo-customize-windows-isos.ps1" {
             @{ Name = "source that isn't an object"; From = '"source": {'; To = '"source": "x", "old": {'; Text = "source must be an object" }
             @{ Name = "windows as null"; From = '"windows": {}'; To = '"windows": null'; Text = "windows must be an object" }
             @{ Name = "windows as a list"; From = '"windows": {}'; To = '"windows": [ {} ]'; Text = "windows must be an object" }
-            @{ Name = "the image part, for now"; From = '"windows": {}'; To = '"windows": { "image": { "edition": 1 } }'; Text = "windows\.image .*isn't supported yet" }
+            @{ Name = "an image that isn't an object"; From = '"windows": {}'; To = '"windows": { "image": "Windows 11 Pro" }'; Text = "windows\.image must be an object" }
+            @{ Name = "an unknown image key"; From = '"windows": {}'; To = '"windows": { "image": { "removeAppX": [] } }'; Text = "unknown key windows\.image\.removeAppX; did you mean windows\.image\.removeAppx\?" }
+            @{ Name = "edition 0"; From = '"windows": {}'; To = '"windows": { "image": { "edition": 0 } }'; Text = "windows\.image\.edition must be the edition's name" }
+            @{ Name = "an edition that is too large a number"; From = '"windows": {}'; To = '"windows": { "image": { "edition": 4294967297 } }'; Text = "windows\.image\.edition must be" }
+            @{ Name = "an empty edition"; From = '"windows": {}'; To = '"windows": { "image": { "edition": " " } }'; Text = "windows\.image\.edition must be" }
+            @{ Name = "edition as true"; From = '"windows": {}'; To = '"windows": { "image": { "edition": true } }'; Text = "windows\.image\.edition must be" }
+            @{ Name = "drivers that isn't a list"; From = '"windows": {}'; To = '"windows": { "image": { "drivers": "files" } }'; Text = "windows\.image\.drivers must be a list" }
+            @{ Name = "a driver folder that isn't there"; From = '"windows": {}'; To = '"windows": { "image": { "drivers": [ "none" ] } }'; Text = "windows\.image\.drivers\[0\] isn't in the build folder" }
+            @{ Name = "a driver file instead of a folder"; From = '"windows": {}'; To = '"windows": { "image": { "drivers": [ "files/one.txt" ] } }'; Text = "windows\.image\.drivers\[0\] must be a folder" }
+            @{ Name = "a driver folder without an .inf file"; From = '"windows": {}'; To = '"windows": { "image": { "drivers": [ "files" ] } }'; Text = "windows\.image\.drivers\[0\] has no \.inf file" }
+            @{ Name = "removeAppx that isn't a list"; From = '"windows": {}'; To = '"windows": { "image": { "removeAppx": "x" } }'; Text = "windows\.image\.removeAppx must be a list" }
+            @{ Name = "a removeAppx entry that isn't a string"; From = '"windows": {}'; To = '"windows": { "image": { "removeAppx": [ "x", 1 ] } }'; Text = "windows\.image\.removeAppx must be a list" }
+            @{ Name = "an empty removeAppx entry"; From = '"windows": {}'; To = '"windows": { "image": { "removeAppx": [ "" ] } }'; Text = "windows\.image\.removeAppx must be a list" }
             @{ Name = "an unknown media key"; From = '"windows": {}'; To = '"windows": { "media": { "files": [] } }'; Text = "unknown key windows\.media\.files" }
             @{ Name = "folders that isn't a list"; From = '"windows": {}'; To = '"windows": { "media": { "folders": { "path": "files", "target": "/x" } } }'; Text = "folders must be a list" }
             @{ Name = "a folder that isn't an object"; From = '"windows": {}'; To = '"windows": { "media": { "folders": [ "files" ] } }'; Text = "folders\[0\] must be an object" }
