@@ -1,5 +1,7 @@
 # Status (resume here)
 
+**Re-planned 2026-12-26 (the human): plan 1 is superseded by plan 2** (`~/Git/Orchestrator/claude/plans/ozo-systems-automation-iso-customizers-plan-2.md`, **Draft**: it waits for the human's approval and its questions 1 to 11). Where the text below speaks of plan 1, its steps 4a to 5b, the strict validator, the contract corpus or a WSL front end, plan 2 wins. Start no code before plan 2 is approved. For this repo: the tool reads `build.json` with `ConvertFrom-Json` and plain checks; about 85 lines of `Source/OZOBuildJson.ps1` survive and `contract/` is removed in W1 (Pshelly's report, `~/Git/Orchestrator/claude/reviews/2026-12-26-pshelly-iso-customizers-plan-2.md`); W1 is a real elevated build from OWIC 0.2.0's code and needs the human's relicensing word first (question 6). The proposal's questions 2 to 8 are now plan 2's questions 1 and 5. H1 (HIGH) stays open.
+
 Last handoff: 2026-12-24 (plan step 4a, job 1: contract copy, validator, tests, Windows-part proposal; Pshelly; Commela reviewed; the human answered Q1).
 
 ## Where it stands
