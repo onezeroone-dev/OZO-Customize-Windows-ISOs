@@ -86,6 +86,7 @@ Paths are inside the build folder and use `/`. Key names must match exactly, cap
 - If the source ISO already has a file with the same path as one of yours, the source ISO's file stays and the script warns you. A source ISO that already has an `autounattend.xml` is refused if your build has an answer file.
 - Empty folders aren't copied to the ISO.
 - When a computer starts from the ISO, it still asks you to press a key.
+- The script writes its messages to the `One Zero One/Operational` event log as well as the console. In a session with no desktop, such as PowerShell remoting, the console shows none of them, not even errors: check the exit code, and read the log.
 - The ISO holds your answer file, passwords included, and gets the output folder's permissions. Keep it as safe as the answer file.
 
 ## Running the tests

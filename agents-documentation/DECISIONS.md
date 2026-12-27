@@ -23,3 +23,4 @@ Independent, for review (Pshelly, 2026-12-26, plan 3 step 1; the human was away)
 - **D18 Independent, for review: "the operator" is the account running the script.** Someone who elevates with another account is warned about their own desktop account.
 - **D19 Independent, for review: device names** (`nul`, `con`) are refused as `name`, although the agreed key rules don't mention them.
 - **D20 Independent, for review: `-WhatIf` runs every check,** the source ISO's hash included, and exits 1 if one fails.
+- **D21 Independent, for review: no console messages in a session with no desktop.** That is OZOLogger's design, shared by all OZO scripts, so this script doesn't work around it; the README says to check the exit code and the log.
