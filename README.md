@@ -23,14 +23,21 @@ There is no release yet: clone the repository. The released script is planned fo
 
 ## Usage
 
-1. In an Administrator session, make a build folder that other accounts can't change. A new folder directly under `C:\` can usually be changed by every account on the computer, so lock it down first:
+1. In an Administrator session, make a build folder that other accounts can't change. A new folder directly under `C:\` can usually be changed by every account on the computer, so create it closed to them from the start:
 
    ```powershell
-   New-Item -ItemType Directory -Path "C:\ISO Builds\Example"
-   icacls "C:\ISO Builds" /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "${Env:USERDOMAIN}\${Env:USERNAME}:(OI)(CI)F"
+   If (New-OZODirectoryWithSecurity -LiteralPath "C:\ISO Builds" -Security (New-OZOAdminOnlyDirectorySecurity)) {
+       icacls "C:\ISO Builds" /grant "${Env:USERDOMAIN}\${Env:USERNAME}:(OI)(CI)F"
+       New-Item -ItemType Directory -Path "C:\ISO Builds\Example"
+   }
    ```
 
    Only administrators, the system and your account can then use it. The script warns if another account can change the build folder, a file it uses, the source ISO or the output folder.
+
+   If `C:\ISO Builds` already exists, the first command stops with an error and nothing is changed:
+
+   - If you made the folder with these steps, just add the next build folder in it, with the `New-Item` command.
+   - Otherwise, don't use anything inside it, because another account may have made it or changed its contents. Pick another name, or move the folder away, then run these steps and add your files again from your own originals.
 
 2. Add your files, and a `build.json`:
 

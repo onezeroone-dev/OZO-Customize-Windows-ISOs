@@ -31,6 +31,18 @@ BeforeAll {
         $Result = @(& $script:Copy @Arguments)
         [PSCustomObject]@{ Out = $Result; Code = $global:LASTEXITCODE; Log = ($global:OZOTest.Log -join "`n") }
     }
+    # Return the parsed form of the one dismount command that a message in the log suggests
+    Function Get-SuggestedCommand {
+        Param ([String]$Log)
+        $Found = [Regex]::Matches($Log, "run (Dismount-(WindowsImage|DiskImage) -\w+ '.*?'( -Discard)?)(?=\.$|\. If that fails| if Get-WindowsImage)", "Multiline")
+        $Found.Count | Should -Be 1
+        $Errors = $null
+        $Ast = [System.Management.Automation.Language.Parser]::ParseInput($Found[0].Groups[1].Value, [ref]$null, [ref]$Errors)
+        @($Errors).Count | Should -Be 0
+        $Ast.EndBlock.Statements.Count | Should -Be 1
+        $Ast.EndBlock.Statements[0].PipelineElements.Count | Should -Be 1
+        [PSCustomObject]@{ Name = $Ast.EndBlock.Statements[0].PipelineElements[0].GetCommandName(); Elements = @($Ast.EndBlock.Statements[0].PipelineElements[0].CommandElements) }
+    }
     # Return build.json with this windows part
     Function Get-Json {
         Param ([String]$Windows = "{}", [String]$Source = "")
@@ -91,6 +103,24 @@ Describe "ozo-customize-windows-isos.ps1" {
             $global:OZOTest.Calls[2] | Should -Be ("dismount " + $script:Source)
             $global:OZOTest.Calls[3] | Should -Match ('^oscdimg -m -h -u2 -udfver102 -lozo\.test-build -bootdata:1#pEF,e,b"' + $Work + '\\efi\\microsoft\\boot\\efisys\.bin" "' + $Work + '" "' + [Regex]::Escape($script:Out + "\ozo.test-build.") + '[0-9a-f]{32}\.partial\.iso"$')
         }
+        It "keeps the work folder closed to every account that its permissions don't name" {
+            # The fake permissions name only this account; a folder that didn't get them inherits others from the test folder
+            $global:OZOTest.BeforeOscdimg = { $global:OZOTest.WorkAcl = Get-Acl -LiteralPath ([System.IO.Directory]::GetDirectories(($global:OZOTestRoot + "\windows\Temp"), "ozo-customize-windows-isos.*")[0]) }
+            (Invoke-Build -Json (Get-Json)).Code | Should -Be 0
+            $global:OZOTest.WorkAcl.AreAccessRulesProtected | Should -BeTrue
+            $Rules = @($global:OZOTest.WorkAcl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
+            $Rules.Count | Should -Be 1
+            $Rules[0].IdentityReference.Value | Should -Be ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
+        }
+        It "keeps the source ISO's hidden files" {
+            ForEach ($Leaf in @("hidden.txt", "sources\hidden too.txt")) {
+                Write-File -Path ($script:Root + "\volume\" + $Leaf) -Text "hidden"
+                [System.IO.File]::SetAttributes(($script:Root + "\volume\" + $Leaf), "Hidden")
+            }
+            (Invoke-Build -Json (Get-Json)).Code | Should -Be 0
+            $global:OZOTest.Media | Should -Contain "hidden.txt=hidden"
+            $global:OZOTest.Media | Should -Contain "sources\hidden too.txt=hidden"
+        }
         It "cuts the volume label to the 32 characters that oscdimg accepts" {
             $Run = Invoke-Build -Json (Get-Json).Replace("ozo.test-build", ("a" * 64))
             $Run.Code | Should -Be 0
@@ -122,14 +152,40 @@ Describe "ozo-customize-windows-isos.ps1" {
             $global:OZOTest.Calls.Count | Should -Be 0
             [System.IO.File]::Exists($script:ISO) | Should -BeFalse
         }
+        It "exits 1 with -WhatIf when the source ISO has another hash" {
+            Write-File -Path $script:Source -Text "other"
+            $Run = Invoke-Build -Json (Get-Json) -Extra @{ WhatIf = $true }
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match "(?m)^Error: .*source\.sha256 is "
+            $global:OZOTest.Calls.Count | Should -Be 0
+        }
         It "names a work folder left by another build, and doesn't touch it" {
-            $Left = $script:Root + "\windows\Temp\ozo-customize-windows-isos.OZO.Test"
+            $Left = $script:Root + "\windows\Temp\ozo-customize-windows-isos." + ("0" * 31) + "f"
             $null = [System.IO.Directory]::CreateDirectory($Left)
-            $Run = Invoke-Build -Json (Get-Json)
+            Try {
+                $Run = Invoke-Build -Json (Get-Json)
+                $Run.Code | Should -Be 0
+                $Run.Log | Should -Match ("(?m)" + [Regex]::Escape("Found the work folder " + $Left + ", which belongs to another build that is running or was interrupted. If no other build is running, delete it.") + "$")
+                [System.IO.Directory]::Exists($Left) | Should -BeTrue
+            } Finally {
+                [System.IO.Directory]::Delete($Left)
+            }
+        }
+        It "names only leftover work folders with a name that the script gives" {
+            $Prefix = $script:Root + "\windows\Temp\ozo-customize-windows-isos."
+            $Left = $Prefix + ("0" * 31) + "f"
+            # The other names hold characters that mean something in a command, or are nearly right
+            $Others = @(("a'b" + [Char]0x2019 + "; OZO-Test #"), (("0" * 32) + [Char]0x2019 + "; OZO-Test #"), ("OZO-Test." + ("0" * 32)), ("1" * 31), ("A" * 32))
+            ForEach ($Folder in (@($Left) + @($Others | ForEach-Object { $Prefix + $_ }))) { $null = [System.IO.Directory]::CreateDirectory($Folder + "\mount") }
+            Try {
+                $Run = Invoke-Build -Json (Get-Json)
+            } Finally {
+                ForEach ($Folder in (@($Left) + @($Others | ForEach-Object { $Prefix + $_ }))) { [System.IO.Directory]::Delete($Folder, $true) }
+            }
             $Run.Code | Should -Be 0
-            $Run.Log | Should -Match ([Regex]::Escape("Found the work folder " + $Left))
-            [System.IO.Directory]::Exists($Left) | Should -BeTrue
-            [System.IO.Directory]::Delete($Left)
+            @($Run.Log -split "`n" | Where-Object { $_ -match "Found the work folder" }).Count | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Warning: " + [Regex]::Escape("Found the work folder " + $Left + ", which belongs to another build that is running or was interrupted. If no other build is running, run Dismount-WindowsImage -Path '" + $Left + "\mount' -Discard if Get-WindowsImage -Mounted lists that folder, and only then delete it.") + "$")
+            ForEach ($Other in $Others) { $Run.Log.Contains($Other) | Should -BeFalse }
         }
     }
 
@@ -145,11 +201,25 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run.Code | Should -Be 1
             @($Run.Log -split "`n" | Where-Object { $_ -match "^Error: Not enough free space" }).Count | Should -Be 1
             $Run.Log | Should -Match ("Not enough free space on the drive " + $Text)
+            $global:OZOTest.CopiedBeforeSpace | Should -Be 0
             $global:OZOTest.Calls -join "`n" | Should -Not -Match "oscdimg"
         }
         It "builds with exactly enough, and doesn't check a drive that Windows can't measure" {
             $global:OZOTest.Free = @{ work = @("C", 6); output = $null }
             (Invoke-Build -Json (Get-Json)).Code | Should -Be 0
+        }
+        It "counts the build's own folders on the <Name>'s drive" -ForEach @(
+            @{ Name = "work folder"; Small = @{ work = @("C", 11); output = @("D", 1TB) }; Enough = @{ work = @("C", 12); output = @("D", 1TB) } }
+            @{ Name = "output folder"; Small = @{ work = @("C", 1TB); output = @("D", 11) }; Enough = @{ work = @("C", 1TB); output = @("D", 12) } }
+        ) {
+            # The folder holds two files of 3 bytes each
+            $Json = Get-Json -Windows '{ "media": { "folders": [ { "path": "files", "target": "/x" } ] } }'
+            $global:OZOTest.Free = $Small
+            $Run = Invoke-Build -Json $Json
+            $Run.Log | Should -Match "Not enough free space"
+            $Run.Code | Should -Be 1
+            $global:OZOTest.Free = $Enough
+            (Invoke-Build -Json $Json).Code | Should -Be 0
         }
         It "counts install.wim and the mounted image: <Name>" -ForEach @(
             @{ Name = "another edition only"; Image = '"edition": 2'; Need = 9 }
@@ -289,12 +359,13 @@ Describe "ozo-customize-windows-isos.ps1" {
             @(Get-ImageCall)[-5..-1] | Should -Be @("discard failed", "sleep 5", "discard failed", "sleep 5", "discard")
         }
         It "deletes nothing under an image that stays mounted, and says what to run: <Name>" -ForEach @(
-            @{ Name = "the dismount fails"; Bad = 99; List = "" }
-            @{ Name = "Windows can't list the mounted images"; Bad = 0; List = "OZO Test list" }
+            @{ Name = "the dismount fails"; Bad = 99; Fail = @{ driver = "OZO Test reason" }; Stays = $false }
+            @{ Name = "Windows can't list the mounted images"; Bad = 0; Fail = @{ driver = "OZO Test reason"; list = "OZO Test list" }; Stays = $false }
+            @{ Name = "Windows still lists the image after saving it"; Bad = 99; Fail = @{}; Stays = $true }
         ) {
-            $global:OZOTest.Dism.Fail = @{ driver = "OZO Test reason" }
-            If ($List -ne "") { $global:OZOTest.Dism.Fail["list"] = $List }
+            $global:OZOTest.Dism.Fail = $Fail
             $global:OZOTest.Dism.BadDiscards = $Bad
+            $global:OZOTest.Dism.StaysMounted = $Stays
             $Run = Invoke-Build -Json (Get-Json -Windows $script:FullImage)
             $Mounted = $global:OZOTest.Dism.Mounted
             $Work = [System.IO.Path]::GetDirectoryName($Mounted)
@@ -311,6 +382,34 @@ Describe "ozo-customize-windows-isos.ps1" {
             } Finally {
                 $global:OZOTest.Dism.Mounted = ""
                 Remove-Item -LiteralPath $Work -Recurse -Force
+            }
+        }
+        It "suggests one command with the exact path, whatever the path holds" {
+            # Give the Windows folder of this test a name with both kinds of quotes
+            $Real = $global:OZOTestRoot
+            $global:OZOTestRoot = $Real + "\o'n" + [Char]0x2019 + "e; OZO-Test #"
+            $null = [System.IO.Directory]::CreateDirectory($global:OZOTestRoot + "\windows\Temp")
+            Copy-Item -LiteralPath ($Real + "\x86") -Destination $global:OZOTestRoot -Recurse
+            $global:OZOTest.Dism.Fail = @{ packages = "OZO Test reason" }
+            $global:OZOTest.Dism.BadDiscards = 99
+            Try {
+                $Run = Invoke-Build -Json (Get-Json -Windows '{ "image": { "edition": 2, "removeAppx": [ "Microsoft.Paint" ] } }')
+                $Mounted = $global:OZOTest.Dism.Mounted
+                $Mounted.StartsWith($global:OZOTestRoot) | Should -BeTrue
+                $Run.Code | Should -Be 1
+                $First = Get-SuggestedCommand -Log $Run.Log
+                # The next build suggests the same command for the folder that was left
+                Reset-OZOTest
+                $Next = Get-SuggestedCommand -Log (Invoke-Build -Json (Get-Json)).Log
+            } Finally {
+                $global:OZOTest.Dism.Mounted = ""
+                Remove-Item -LiteralPath $global:OZOTestRoot -Recurse -Force
+                $global:OZOTestRoot = $Real
+            }
+            ForEach ($Command in @($First, $Next)) {
+                $Command.Name | Should -Be "Dismount-WindowsImage"
+                $Command.Elements.Count | Should -Be 4
+                $Command.Elements[2].Value | Should -BeExactly $Mounted
             }
         }
         It "refuses a link that appears in a driver folder after it was checked, before mounting" {
@@ -399,6 +498,32 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run.Code | Should -Be 1
             $Run.Log | Should -Match "(?m)^Error: Couldn't copy the files of the source ISO .*OZO Test mount reason"
         }
+        It "suggests one command with the exact path when the source ISO can't be dismounted" {
+            $Source = $script:Root + "\so'ur" + [Char]0x2019 + "ce; OZO-Test #.iso"
+            [System.IO.File]::Copy($script:Source, $Source, $true)
+            $global:OZOTest.BadDismounts = 1
+            Try { $Run = Invoke-Build -Json (Get-Json) -Extra @{ SourcePath = $Source } } Finally { [System.IO.File]::Delete($Source) }
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Error: " + [Regex]::Escape("Couldn't dismount " + $Source + ": OZO Test dismount reason. Close any program that uses its files, then run Dismount-DiskImage -ImagePath '"))
+            $Command = Get-SuggestedCommand -Log $Run.Log
+            $Command.Name | Should -Be "Dismount-DiskImage"
+            $Command.Elements.Count | Should -Be 3
+            $Command.Elements[2].Value | Should -BeExactly $Source
+        }
+        It "stops with robocopy's reason when it can't copy a file from <Name>" -ForEach @(
+            @{ Name = "a media folder"; Windows = '{ "media": { "folders": [ { "path": "files", "target": "/x" } ] } }'; Text = "Couldn't add the build's files to the ISO: " }
+            @{ Name = "a driver folder"; Windows = '{ "image": { "edition": 2, "drivers": [ "files" ] } }'; Text = "Couldn't change the Windows image, while copying the drivers of windows\.image\.drivers\[0\]: " }
+        ) {
+            Write-File -Path ($script:Build + "\files\net.inf")
+            # Another program holds one of the files open
+            $Handle = [System.IO.File]::Open(($script:Build + "\files\one.txt"), "Open", "Read", "None")
+            Try { $Run = Invoke-Build -Json (Get-Json -Windows $Windows) } Finally { $Handle.Dispose() }
+            $Run.Code | Should -Be 1
+            # Windows' error 32 is a sharing violation; its text depends on the display language
+            $Run.Log | Should -Match ("(?m)^Error: " + $Text + "robocopy exited with \d+: .* 32 \(0x00000020\)")
+            $global:OZOTest.Calls -join "`n" | Should -Not -Match "mount-image|oscdimg"
+            [System.IO.File]::Exists($script:ISO) | Should -BeFalse
+        }
         It "refuses a source ISO without the UEFI boot file" {
             Remove-Item -LiteralPath ($script:Root + "\volume\efi") -Recurse -Force
             $Run = Invoke-Build -Json (Get-Json)
@@ -436,6 +561,18 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run = Invoke-Build -Json (Get-Json) -Extra $Extra
             $Run.Log | Should -Match ("(?m)^Error: " + $Text)
             $Run.Code | Should -Be 1
+        }
+        It "refuses a junction as <Parameter>" -ForEach @(
+            @{ Parameter = "BuildPath"; Leaf = "build dir" }
+            @{ Parameter = "OutputPath"; Leaf = "out dir" }
+        ) {
+            Write-File -Path ($script:Build + "\build.json") -Text (Get-Json)
+            $Junction = $script:Root + "\junction"
+            & cmd.exe /c mklink /J $Junction ($script:Root + "\" + $Leaf) | Out-Null
+            Try { $Run = Invoke-Build -Extra @{ $Parameter = $Junction } } Finally { [System.IO.Directory]::Delete($Junction) }
+            $Run.Log | Should -Match ("(?m)^Error: -" + $Parameter + ": .*\\junction is a junction or symbolic link\.")
+            $Run.Code | Should -Be 1
+            $global:OZOTest.Calls.Count | Should -Be 0
         }
         It "says that oscdimg is missing" {
             $Exe = @(Get-ChildItem -LiteralPath ($script:Root + "\x86") -Recurse -Filter "oscdimg.exe")[0].FullName
@@ -493,6 +630,14 @@ Describe "ozo-customize-windows-isos.ps1" {
             @{ Name = "a name with a line feed at its end"; From = 'ozo.test-build'; To = 'ozo\n'; Text = "name must be 1 to 64" }
             @{ Name = "a name of 65 characters"; From = 'ozo.test-build'; To = ('a' * 65); Text = "name must be 1 to 64" }
             @{ Name = "a device name"; From = 'ozo.test-build'; To = 'nul.x'; Text = "name is 'nul\.x', which Windows reserves" }
+            @{ Name = "the device name con"; From = 'ozo.test-build'; To = 'con'; Text = "name is 'con', which Windows reserves" }
+            @{ Name = "the device name prn"; From = 'ozo.test-build'; To = 'prn'; Text = "name is 'prn', which Windows reserves" }
+            @{ Name = "the device name aux.x"; From = 'ozo.test-build'; To = 'aux.x'; Text = "name is 'aux\.x', which Windows reserves" }
+            @{ Name = "the device name com1"; From = 'ozo.test-build'; To = 'com1'; Text = "name is 'com1', which Windows reserves" }
+            @{ Name = "the device name lpt9.x"; From = 'ozo.test-build'; To = 'lpt9.x'; Text = "name is 'lpt9\.x', which Windows reserves" }
+            @{ Name = "a name that starts with a dot"; From = 'ozo.test-build'; To = '.a'; Text = "name must be 1 to 64 .* starting with a letter or digit" }
+            @{ Name = "a name that starts with a hyphen"; From = 'ozo.test-build'; To = '-a'; Text = "name must be 1 to 64 .* starting with a letter or digit" }
+            @{ Name = "a name that starts with an underscore"; From = 'ozo.test-build'; To = '_a'; Text = "name must be 1 to 64 .* starting with a letter or digit" }
             @{ Name = "a Linux verify method"; From = '"verify": "sha256"'; To = '"verify": "debian-cd-checksums"'; Text = 'source\.verify must be "sha256"' }
             @{ Name = "source.release"; From = '"verify":'; To = '"release": "13", "verify":'; Text = "source\.release is only for Linux builds" }
             @{ Name = "source that isn't an object"; From = '"source": {'; To = '"source": "x", "old": {'; Text = "source must be an object" }
@@ -535,6 +680,13 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run.Log | Should -Match ("(?m)^Error: .*" + $Text)
             $Run.Code | Should -Be 1
         }
+        It "doesn't repeat the text of a build.json that can't be read" {
+            # Windows PowerShell 5.1 adds the whole file to its error
+            $Run = Invoke-Build -Json ("{`r`n" + '"name": "x",' + "`r`n" + '"note": "OZO.Test.Marker",' + "`r`n" + '"kind" "windows"' + "`r`n}")
+            $Run.Log | Should -Match "(?m)^Error: .*build\.json can't be read as JSON: \S"
+            $Run.Log | Should -Not -Match "OZO\.Test\.Marker"
+            $Run.Code | Should -Be 1
+        }
         It "says that build.json is missing" {
             $Run = Invoke-Build
             $Run.Log | Should -Match "(?m)^Error: build\.json isn't in the build folder"
@@ -569,6 +721,19 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run = Invoke-Build -Json (Get-Json -Windows ('{ "media": { "answerFile": "' + $Path + '" } }'))
             $Run.Log | Should -Match ("(?m)^Error: build\.json: windows\.media\.answerFile .*" + $Text)
             $Run.Code | Should -Be 1
+        }
+        It "refuses the source.file <Path>" -ForEach @(
+            @{ Path = "../source.iso"; Text = "must not hold \. or \.\." }
+            @{ Path = "iso/missing.iso"; Text = "isn't in the build folder: .*iso doesn't exist" }
+            @{ Path = "link/own.iso"; Text = "leads through a junction or symbolic link, .*link" }
+        ) {
+            Write-File -Path ($script:Build + "\isos\own.iso") -Text "source"
+            $Junction = $script:Build + "\link"
+            & cmd.exe /c mklink /J $Junction ($script:Build + "\isos") | Out-Null
+            Try { $Run = Invoke-Build -Json (Get-Json -Source (', "file": "' + $Path + '"')) -Extra @{ SourcePath = "" } } Finally { [System.IO.Directory]::Delete($Junction) }
+            $Run.Log | Should -Match ("(?m)^Error: build\.json: source\.file " + $Text)
+            $Run.Code | Should -Be 1
+            $global:OZOTest.Calls.Count | Should -Be 0
         }
         It "refuses a junction: <Name>" -ForEach @(
             @{ Name = "on the way to a file"; Link = "link"; Windows = '{ "media": { "answerFile": "link/client.xml" } }'; Text = "leads through a junction" }

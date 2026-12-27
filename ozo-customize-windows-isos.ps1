@@ -622,9 +622,9 @@ Class OzoISO {
     }
     # METHODS: WarnLeftovers method
     Hidden [Void] WarnLeftovers([String]$TempDir) {
-        # Warn about work folders that a build stopped by a power cut or a closed window left; another build could still be using one, so never delete them
+        # Warn about work folders that a build stopped by a power cut or a closed window left; another build could still be using one, so never delete them. Every account can create folders here, so name only those with a name that this script gives, and never repeat any other name
         Try {
-            ForEach ($Folder in [System.IO.Directory]::GetDirectories($TempDir,"ozo-customize-windows-isos.*")) { $this.Warnings.Add(("Found the work folder " + $Folder + ", which belongs to another build that is running or was interrupted. If no other build is running, " + [OzoISO]::GetDismountAdvice([System.IO.Path]::Combine($Folder,"mount")) + "delete it.")) }
+            ForEach ($Folder in @([System.IO.Directory]::GetDirectories($TempDir,"ozo-customize-windows-isos.*") | Where-Object { [System.IO.Path]::GetFileName($_) -cmatch '\Aozo-customize-windows-isos\.[0-9a-f]{32}\z' })) { $this.Warnings.Add(("Found the work folder " + $Folder + ", which belongs to another build that is running or was interrupted. If no other build is running, " + [OzoISO]::GetDismountAdvice([System.IO.Path]::Combine($Folder,"mount")) + "delete it.")) }
         } Catch {
             # Failure; the work folder can't be created either, and that failure is recorded
             $null = $_
@@ -634,7 +634,7 @@ Class OzoISO {
     static [String] GetDismountAdvice([String]$Folder) {
         # Return what to run before a work folder is deleted, or an empty string if no Windows image was ever mounted in it
         If ([System.IO.Directory]::Exists($Folder) -eq $false) { return "" }
-        return ("run Dismount-WindowsImage -Path '" + $Folder.Replace("'","''") + "' -Discard if Get-WindowsImage -Mounted lists that folder, and only then ")
+        return ("run Dismount-WindowsImage -Path '" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Folder) + "' -Discard if Get-WindowsImage -Mounted lists that folder, and only then ")
     }
     # METHODS: CreateWorkDir method
     Hidden [Boolean] CreateWorkDir([String]$NewWorkDir,[String]$MediaDir,[String]$FilesDir) {
@@ -855,7 +855,7 @@ Class OzoISO {
         If ($this.ImageMounted -eq $false) { return $true }
         # Record what to do by hand, once; the clean-up tries again
         [String] $Start = ("Couldn't dismount the Windows image in " + $this.MountDir)
-        If (@($this.Problems | Where-Object { $_.StartsWith($Start) }).Count -eq 0) { $this.Problems.Add(($Start + ": " + $Reason + " Close any program that uses files there, then run Dismount-WindowsImage -Path '" + $this.MountDir.Replace("'","''") + "' -Discard. If that fails, restart the computer and run Clear-WindowsCorruptMountPoint. Delete " + $this.WorkDir + " only when Get-WindowsImage -Mounted no longer lists the folder.")) }
+        If (@($this.Problems | Where-Object { $_.StartsWith($Start) }).Count -eq 0) { $this.Problems.Add(($Start + ": " + $Reason + " Close any program that uses files there, then run Dismount-WindowsImage -Path '" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($this.MountDir) + "' -Discard. If that fails, restart the computer and run Clear-WindowsCorruptMountPoint. Delete " + $this.WorkDir + " only when Get-WindowsImage -Mounted no longer lists the folder.")) }
         return $false
     }
     # METHODS: DismountSource method
@@ -868,7 +868,7 @@ Class OzoISO {
             return $true
         } Catch {
             # Failure; record it
-            [String] $Problem = ("Couldn't dismount " + $SourceISO + ": " + $_ + " Close any program that uses its files, then run Dismount-DiskImage -ImagePath '" + $SourceISO.Replace("'","''") + "'.")
+            [String] $Problem = ("Couldn't dismount " + $SourceISO + ": " + $_ + " Close any program that uses its files, then run Dismount-DiskImage -ImagePath '" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($SourceISO) + "'.")
             # Determine if the first try didn't record it already; the clean-up tries again
             If ($this.Problems.Contains($Problem) -eq $false) { $this.Problems.Add($Problem) }
             return $false

@@ -7,7 +7,7 @@
 - `ConvertFrom-Json` traps handled in `ReadBuild`: keys ignore case; an empty file gives `$null`; a root list of one object arrives as the object; integers are Int32 on 5.1 and Int64 on 7.
 - oscdimg (2.56, **Verified** 2026-12-26 with small ISOs): labels over 32 characters fail; hidden files are left out without `-h`; errors go to standard output, progress to standard error.
 - `Mount-DiskImage` works while this process holds the ISO open with read sharing; `Copy-Item` reads `\\?\Volume{GUID}\` in 5.1 and 7, and robocopy doesn't (error 123). **Verified** 2026-12-26.
-- Tests: `Tests/Support/OZOTestFakes.ps1` defines global functions in place of the disk-image and Windows image commands, oscdimg and the logger (no Pester mocks). robocopy is real, on TestDrive only. `New-OZOTestCopy` removes `#Requires` and points `GetFolderPath` at the test folder; it throws if the script stops calling it that way.
+- Tests: `Tests/Support/OZOTestFakes.ps1` defines global functions in place of the disk-image and Windows image commands, oscdimg and the logger (no Pester mocks). robocopy is real, on TestDrive only. `New-OZOTestCopy` removes `#Requires` and points `GetFolderPath` at the test folder; it throws if the script stops calling it that way. `Get-SuggestedCommand` in the test file parses the command that a message suggests; use it for any new message with a command in it.
 
 ## Live proof (Verified 2026-12-26)
 

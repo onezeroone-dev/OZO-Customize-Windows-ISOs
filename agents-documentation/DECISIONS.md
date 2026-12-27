@@ -38,3 +38,14 @@ Independent, for review (Pshelly, 2026-12-26, plan 3 step 2; the human was away)
 - **D30 Independent, for review: the free-space check is new,** for all builds, and refuses. It needs the source ISO's size and the build's own folders in the work folder, and the same in the output folder; image keys add the size of `install.wim`, and 2 GB when the image is mounted (measured: about 0.6 GB). A drive that Windows can't measure, such as a network share, isn't checked.
 - **D31 Independent, for review: a failed dismount is tried three times,** 5 seconds apart. If the image is still mounted, or Windows can't say, the work folder stays, and the error gives the commands to run. The warning about a work folder left by a killed build gives them too.
 - **D32 Independent, for review: drivers go into the installed Windows only,** not into Windows Setup (`boot.wim`), as the key's name and the agreed page say. A computer whose disk or network Setup can't see needs more than this.
+
+The human, 2026-12-27, from plan 3 step 3's reviews:
+
+- **D33 (the human, 2026-12-27): the warning about leftover work folders names only folders with the script's own names,** `ozo-customize-windows-isos.` and 32 lower-case hexadecimal digits. Others are ignored without a message, because every account can create folders in Windows\Temp. Paths in the commands that a message suggests are quoted with PowerShell's own `EscapeSingleQuotedStringContent`.
+- **D34 (the human, 2026-12-27): the README creates the build folder closed,** with OZOFiles' `New-OZODirectoryWithSecurity`, which stops if the folder exists, instead of closing it afterwards with `icacls`.
+- **D35 (the human, 2026-12-27): links in the source ISO's path stay allowed** (THREAT-MODEL.md, "Noted, no change").
+
+Independent, for review (Pshelly, 2026-12-27, plan 3 step 3):
+
+- **D36 Independent, for review: the name check in D33 is exact,** capitals included, because the script only ever writes lower-case digits.
+- **D37 Independent, for review: no CHANGELOG entry for D33 and D34.** 0.1.0 isn't released, and its one row lists features; nobody has a version without these fixes.

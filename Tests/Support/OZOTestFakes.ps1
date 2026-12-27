@@ -25,9 +25,9 @@ ForEach ($Name in @("OZOLogger", "OZO", "OZOFiles")) {
 }
 # Reset the settings and records; Volume is the folder that stands in for the mounted source ISO
 Function global:Reset-OZOTest {
-    $global:OZOTest = @{ Root = $global:OZOTestRoot; Attached = $false; Calls = [System.Collections.Generic.List[String]]::new(); Log = [System.Collections.Generic.List[String]]::new(); Volume = (Join-Path -Path $global:OZOTestRoot -ChildPath "volume"); Oscdimg = @{ ExitCode = 0; Output = "Done." }; MountError = ""; BeforeOscdimg = $null; Media = @(); OnCopy = $null; Free = @{}
-        # Dism: the images on the source ISO, the drivers and packages in the image, the calls that fail (a call's name and its error text), how many discards fail first, and the folder that is mounted now
-        Dism = @{ Images = @("Windows 11 Home", "Windows 11 Pro", "Windows 11 Enterprise"); Packages = @("Microsoft.BingNews", "Microsoft.Paint"); Fail = @{}; BadDiscards = 0; Mounted = ""; Image = ""; Unsigned = @(); Added = @(); CopiedBefore = -1 } }
+    $global:OZOTest = @{ Root = $global:OZOTestRoot; Attached = $false; Calls = [System.Collections.Generic.List[String]]::new(); Log = [System.Collections.Generic.List[String]]::new(); Volume = (Join-Path -Path $global:OZOTestRoot -ChildPath "volume"); Oscdimg = @{ ExitCode = 0; Output = "Done." }; MountError = ""; BadDismounts = 0; BeforeOscdimg = $null; Media = @(); OnCopy = $null; Free = @{}; CopiedBeforeSpace = -1
+        # Dism: the images on the source ISO, the drivers and packages in the image, the calls that fail (a call's name and its error text), how many discards fail first, whether a saved image stays mounted, and the folder that is mounted now
+        Dism = @{ Images = @("Windows 11 Home", "Windows 11 Pro", "Windows 11 Enterprise"); Packages = @("Microsoft.BingNews", "Microsoft.Paint"); Fail = @{}; BadDiscards = 0; StaysMounted = $false; Mounted = ""; Image = ""; Unsigned = @(); Added = @(); CopiedBefore = -1 } }
 }
 $global:OZOTestRoot = $Root
 Reset-OZOTest
@@ -43,12 +43,19 @@ Function global:Mount-DiskImage {
     $global:OZOTest.Calls.Add("mount " + $ImagePath + " " + $NoDriveLetter)
     $global:OZOTest.Attached = $true
 }
-Function global:Dismount-DiskImage { [CmdletBinding()] Param ([String]$ImagePath) $global:OZOTest.Calls.Add("dismount " + $ImagePath); $global:OZOTest.Attached = $false }
+Function global:Dismount-DiskImage {
+    [CmdletBinding()] Param ([String]$ImagePath)
+    If ($global:OZOTest.BadDismounts -gt 0) { $global:OZOTest.BadDismounts--; throw "OZO Test dismount reason." }
+    $global:OZOTest.Calls.Add("dismount " + $ImagePath)
+    $global:OZOTest.Attached = $false
+}
 Function global:Get-Volume {
     [CmdletBinding()] Param ([Parameter(ValueFromPipeline = $true)]$DiskImage, [String]$FilePath)
     Process {
         # Answer for a folder with the drive that Free names for it, by default one drive with plenty of room
         If ([String]::IsNullOrEmpty($FilePath) -eq $true) { return [PSCustomObject]@{ Path = $global:OZOTest.Volume } }
+        # Record how many files the script had copied by now
+        $global:OZOTest.CopiedBeforeSpace = @(Get-ChildItem -LiteralPath ($global:OZOTestRoot + "\windows\Temp") -Recurse -File -Force).Count
         $Kind = "work"
         If ($FilePath.Contains("\windows\Temp\") -eq $false) { $Kind = "output" }
         If ($global:OZOTest.Free.ContainsKey($Kind) -eq $false) { return [PSCustomObject]@{ Path = "C"; SizeRemaining = 1TB } }
@@ -90,6 +97,7 @@ Function global:Dismount-WindowsImage {
     If ($Save -eq $true) {
         Invoke-OZOTestDism -Call "save"
         [System.IO.File]::AppendAllText($global:OZOTest.Dism.Image, "+saved")
+        If ($global:OZOTest.Dism.StaysMounted -eq $true) { return }
     } Else {
         If ($global:OZOTest.Dism.BadDiscards -gt 0) { $global:OZOTest.Dism.BadDiscards--; $global:OZOTest.Calls.Add("discard failed"); throw "The directory could not be completely unmounted.`r`nClose these files." }
         Invoke-OZOTestDism -Call "discard"
@@ -106,6 +114,7 @@ Function global:Export-WindowsImage {
 Function global:Add-WindowsDriver {
     [CmdletBinding()] Param ([String]$Path, [String]$Driver, [Switch]$Recurse, [Switch]$ForceUnsigned, [String]$ScratchDirectory)
     If ($Path -ne $global:OZOTest.Dism.Mounted -Or $Recurse -eq $false -Or $ForceUnsigned -eq $true) { throw "Test guard: wrong driver call" }
+    If ($Driver.StartsWith($global:OZOTestRoot + "\windows\Temp\") -eq $false) { throw "Test guard: the drivers aren't in the work folder" }
     ForEach ($File in @(Get-ChildItem -LiteralPath $Driver -Recurse -File | Where-Object { $_.Extension -eq ".inf" } | Sort-Object -Property FullName)) {
         Invoke-OZOTestDism -Call "driver" -Detail $File.Name
         $global:OZOTest.Dism.Added += $File.Name

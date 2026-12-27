@@ -46,4 +46,4 @@ None yet.
 
 ## Noted, no change
 
-None yet.
+- **The source ISO's path may lead through a junction or symbolic link,** unlike the paths in `build.json` (the human, 2026-12-27). Refusing links would refuse ISOs that people reach that way today. The hash is checked at every build, and the script warns when another account can change the source ISO.
