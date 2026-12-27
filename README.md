@@ -165,6 +165,13 @@ Paths are inside the build folder and use `/`. Key names must match exactly, cap
 - The script writes its messages to the console and the event log: to `One Zero One/Operational` if you have run [OZO Windows Event Log Provider Setup](https://github.com/onezeroone-dev/OZO-Windows-Event-Log-Provider-Setup), and otherwise to `Microsoft-Windows-PowerShell/Operational`, as event 4100. In a session with no desktop, such as PowerShell remoting, the console shows none of them, not even errors: check the exit code, and read the log.
 - The ISO holds your answer file, passwords included, and gets the output folder's permissions. Keep it as safe as the answer file.
 
+## Sharing a built ISO
+
+A built ISO contains Microsoft's Windows software, which stays under Microsoft's licence terms, not this script's licence. Drivers that you add stay under their makers' terms.
+
+- **Within your own organisation,** your Windows licences decide what you may copy and install. [Microsoft's terms for retail and preinstalled Windows](https://www.microsoft.com/en-us/useterms) allow one backup copy, and one installation for each licence. A volume licence agreement has its own terms, which can include [reimaging rights](https://www.microsoft.com/licensing/guidance/Reimaging-rights).
+- **With anyone else,** don't share the ISO unless your agreement with Microsoft allows it. Share the build folder instead, without the source ISO, passwords, product keys or any drivers that you may not pass on, and let them build their own ISO.
+
 ## Running the tests
 
 The unit tests run the script on made-up builds, with stand-ins for the disk-image and Windows image commands, `oscdimg` and the log, so they never mount or build an ISO. They need [Pester](https://pester.dev) 5.5 or later, and clones of OZO-PowerShell-Module, OZOLogger-PowerShell-Module and OZOFiles-PowerShell-Module beside this one. From the root of the repository, in a session that isn't elevated, run them in both PowerShell 7 and Windows PowerShell 5.1:
@@ -190,8 +197,12 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 Copyright (C) 2026 Andy Lievertz.
 
-OZO Customize Windows ISOs is released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE).
+This script is free software, released under the [GNU General Public License, version 3 only (GPL-3.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 15 and 16 of the licence.
+
+## Trademarks
+
+Anthropic, Claude and Claude Code are trademarks of Anthropic PBC. Microsoft, PowerShell and Windows are trademarks of the Microsoft group of companies. All other product and company names in this README and in the `Documentation` folder are the property of their respective owners. This project isn't affiliated with, sponsored by or endorsed by any of these organisations; their names are used only to identify the software and hardware that the project works with or was built with.
 
 ## Acknowledgements
 
-This project was developed with Claude (Anthropic) through Claude Code. The maintainer, Andy Lievertz, directed and reviewed all of this work and remains responsible for it.
+This project was developed with Claude (Anthropic) through Claude Code. The maintainer, Andy Lievertz, directed this work and remains responsible for it.
