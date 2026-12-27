@@ -49,3 +49,10 @@ Independent, for review (Pshelly, 2026-12-27, plan 3 step 3):
 
 - **D36 Independent, for review: the name check in D33 is exact,** capitals included, because the script only ever writes lower-case digits.
 - **D37 Independent, for review: no CHANGELOG entry for D33 and D34.** 0.1.0 isn't released, and its one row lists features; nobody has a version without these fixes.
+
+Plan 3 step 3, the documentation pass (2026-12-27):
+
+- **D38 (house rule; the human's instruction, 2026-12-27): the first version is 1.0.0,** not 0.1.0, which was a placeholder and never released.
+- **D39 Independent, for review: "Moving from OWIC" compares with OWIC 0.1.0,** its only release, not with the unreleased 0.2.0 in the repo. It says plainly that 0.1.0 never added drivers or removed AppX packages (checked in the code at tag `v0.1.0`: it reads two properties that don't exist; OWIC's public changelog says so too), because people who move get a different ISO.
+- **D40 Independent, for review: the page says not to reuse `C:\Imaging`,** because every account can usually change a folder made directly under `C:\`. It gives the reason in general terms and doesn't name OWIC's open H1. Leaving it out would send people's old, open folder into a new build.
+- **D41 Independent, for review: the page suggests a `robocopy` command in the answer file** for the logo, icon and wallpaper, which have no key. The page says that this exact command is untested.

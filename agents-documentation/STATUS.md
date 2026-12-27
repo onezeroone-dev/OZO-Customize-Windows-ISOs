@@ -20,6 +20,46 @@ Not covered live: Ctrl+C or a power cut in the middle of a build, a full disk, a
 
 `C:\ISO Builds` (admin-only): `Custom ISOs\ocwi-image-ps51.iso`, built from `Example Image\` (both used for the install proof, which is done), `Source ISO\`, and `Tools\run.ps1`, which now also takes `-Source`. `Example Unsigned\` and `Example Broken\` make a build fail after the image is mounted.
 
+## Text for the day 1.0.0 is published
+
+Written by Commela, 2026-12-27; nothing here is true before that day.
+
+- **`CHANGELOG.md`:** replace `Not released` with the date, in the form
+  `2026-Dec-31`.
+- **`SECURITY.md`:** replace the paragraph under "Supported versions" with:
+
+  ```markdown
+  Only the latest release of `ozo-customize-windows-isos` gets security fixes.
+  ```
+
+- **`README.md`, introduction:** delete the paragraph that starts with
+  "**Status:** in development".
+- **`README.md`, "Prerequisites":** in the item about the modules, replace
+  "[Installation](#installation) says how to get them." with "`Install-Script`
+  installs them with the script."
+- **`README.md`, "Installation":** replace the whole section with the text
+  below, and try it on a clean computer in both 5.1 and 7.
+- **`README.md`, "Usage", step 4:** remove `.\` and `.ps1` from both commands.
+- **`Documentation/Moving-from-OWIC.md`, "Example", step 5:** the same, and
+  replace "Check the build, then run it, from the folder that holds the
+  script:" with "Check the build, then run it:".
+
+````markdown
+## Installation
+
+The script is published to the [PowerShell Gallery](https://learn.microsoft.com/powershell/gallery/overview). In an Administrator PowerShell session, run:
+
+```powershell
+Install-Script -Name ozo-customize-windows-isos
+```
+
+This command installs the script and the modules it needs.
+
+If you have an older version of one of these modules and the command refuses to replace it, follow that module's verified-upgrade procedure: [OZO](https://github.com/onezeroone-dev/OZO-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md), [OZOLogger](https://github.com/onezeroone-dev/OZOLogger-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md) or [OZOFiles](https://github.com/onezeroone-dev/OZOFiles-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md).
+
+If the script later says that modules are missing, run `Install-Script -Name ozo-customize-windows-isos -Force` in the same PowerShell that you run the script in (Windows PowerShell 5.1 or PowerShell 7).
+````
+
 ## Open questions
 
 - D9, D11, D22 and D25 were agreed by the human (2026-12-27). The rest of D9 to D32, and D36 and D37, in [DECISIONS.md](DECISIONS.md) are still marked "Independent, for review".

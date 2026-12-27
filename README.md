@@ -2,7 +2,7 @@
 
 OZO Customize Windows ISOs builds customized Windows installer ISOs from a build folder. A file named `build.json` in the folder describes the build: an answer file for unattended setup, the Windows edition to keep, drivers to add, AppX packages to remove and extra files for the media. It is for administrators who install Windows on their own machines or lab virtual machines and want the same installer every time.
 
-It replaces [OZO Windows Installer Customizer](https://github.com/onezeroone-dev/OZO-Windows-Installer-Customizer).
+It replaces [OZO Windows Installer Customizer](https://github.com/onezeroone-dev/OZO-Windows-Installer-Customizer). If you use that script, see [Moving from OZO Windows Installer Customizer](Documentation/Moving-from-OWIC.md).
 
 **Status:** in development; there is no release yet.
 
@@ -11,19 +11,29 @@ It replaces [OZO Windows Installer Customizer](https://github.com/onezeroone-dev
 ## Prerequisites
 
 - Windows, with Windows PowerShell 5.1 or PowerShell 7, and an Administrator session.
-- The Deployment Tools of the [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install), in their default folder.
-- The PowerShell modules OZO 1.11.0, OZOLogger 1.2.1 and OZOFiles 1.4.0, or later.
+- The Deployment Tools of the [Windows Assessment and Deployment Kit (ADK)](https://learn.microsoft.com/windows-hardware/get-started/adk-install), in their default folder.
+- The PowerShell modules [OZO](https://github.com/onezeroone-dev/OZO-PowerShell-Module) 1.11.0, [OZOLogger](https://github.com/onezeroone-dev/OZOLogger-PowerShell-Module) 1.2.1 and [OZOFiles](https://github.com/onezeroone-dev/OZOFiles-PowerShell-Module) 1.4.0, or later. [Installation](#installation) says how to get them.
 - A Windows installer ISO. The ISOs that the script builds start only on UEFI computers.
 - Free space for a copy of the source ISO on the Windows drive, and for the finished ISO in the output folder. Choosing an edition, adding drivers or removing AppX packages needs room on the Windows drive for a second `install.wim` too, and up to 2 GB more. The script checks this before it copies anything.
 - To add drivers or remove AppX packages, run the script on a version of Windows at least as new as the one on the ISO, because it uses the imaging tools (DISM) of the Windows it runs on.
 
 ## Installation
 
-There is no release yet: clone the repository. The released script is planned for the PowerShell Gallery.
+There is no release yet. The released script is planned for the PowerShell Gallery. Until then, install the modules from the [PowerShell Gallery](https://learn.microsoft.com/powershell/gallery/overview) in an Administrator session, and run the script from a clone of this repository's `development` branch:
+
+```powershell
+Install-Module -Name OZO, OZOLogger, OZOFiles
+git clone --branch development https://github.com/onezeroone-dev/OZO-Customize-Windows-ISOs.git
+Set-Location -Path .\OZO-Customize-Windows-ISOs
+```
+
+If you have an older version of one of these modules and `Install-Module` refuses to replace it, follow that module's verified-upgrade procedure: [OZO](https://github.com/onezeroone-dev/OZO-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md), [OZOLogger](https://github.com/onezeroone-dev/OZOLogger-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md) or [OZOFiles](https://github.com/onezeroone-dev/OZOFiles-PowerShell-Module/blob/main/Documentation/Verified-Upgrade.md).
 
 ## Usage
 
-1. In an Administrator session, make a build folder that other accounts can't change. A new folder directly under `C:\` can usually be changed by every account on the computer, so create it closed to them from the start:
+Run all the commands in an Administrator session. Steps 1 and 2 use the OZOFiles module, and you need them only once.
+
+1. Make a folder for your builds that other accounts can't change, with a build folder in it:
 
    ```powershell
    If (New-OZODirectoryWithSecurity -LiteralPath "C:\ISO Builds" -Security (New-OZOAdminOnlyDirectorySecurity)) {
@@ -32,14 +42,20 @@ There is no release yet: clone the repository. The released script is planned fo
    }
    ```
 
-   Only administrators, the system and your account can then use it. The script warns if another account can change the build folder, a file it uses, the source ISO or the output folder.
+   Only administrators, the system and your account can then use it. If the command says that the folder already exists, nothing was changed; see [If the folder already exists](#if-the-folder-already-exists).
 
-   If `C:\ISO Builds` already exists, the first command stops with an error and nothing is changed:
+2. Make a folder for the source ISO in the same way, with the output folder in it:
 
-   - If you made the folder with these steps, just add the next build folder in it, with the `New-Item` command.
-   - Otherwise, don't use anything inside it, because another account may have made it or changed its contents. Pick another name, or move the folder away, then run these steps and add your files again from your own originals.
+   ```powershell
+   If (New-OZODirectoryWithSecurity -LiteralPath "D:\ISO" -Security (New-OZOAdminOnlyDirectorySecurity)) {
+       icacls "D:\ISO" /grant "${Env:USERDOMAIN}\${Env:USERNAME}:(OI)(CI)F"
+       New-Item -ItemType Directory -Path "D:\ISO\Custom"
+   }
+   ```
 
-2. Add your files, and a `build.json`:
+   Copy the source ISO into `D:\ISO`; don't move it, because a moved file can keep its old permissions.
+
+3. Add your files to the build folder, and a `build.json`:
 
    ```json
    {
@@ -68,14 +84,47 @@ There is no release yet: clone the repository. The released script is planned fo
 
    Get the hash with `Get-FileHash -LiteralPath "D:\ISO\windows.iso"`, and compare it with the one Microsoft publishes, if there is one.
 
-3. Check the build, then run it. The output folder must exist:
+4. Check the build, then run it:
 
    ```powershell
    .\ozo-customize-windows-isos.ps1 -BuildPath "C:\ISO Builds\Example" -SourcePath "D:\ISO\windows.iso" -OutputPath "D:\ISO\Custom" -WhatIf
    .\ozo-customize-windows-isos.ps1 -BuildPath "C:\ISO Builds\Example" -SourcePath "D:\ISO\windows.iso" -OutputPath "D:\ISO\Custom"
    ```
 
-The script returns the finished ISO as a file object. It exits with `0` when the ISO was built, or when `-WhatIf` found no problem, and `1` otherwise.
+The script returns the finished ISO as a file object. It exits with `0` when the ISO was built, when `-WhatIf` found no problem, or when you answered No to `-Confirm`, and with `1` otherwise.
+
+### Parameters
+
+| Parameter | Required | What it does |
+|---|---|---|
+| `-BuildPath` | Yes | The build folder, which holds `build.json` and the files it names. |
+| `-SourcePath` | Unless `build.json` has `source.file` | The source Windows ISO. |
+| `-OutputPath` | Yes | The folder to save the ISO in. It must exist. |
+| `-WhatIf` | No | Runs the checks, including the source ISO's hash, and shows the ISO that the script would build, without building it. Free space, and what the source ISO holds, such as its editions, are checked only when the ISO is built. |
+| `-Confirm` | No | Asks you to confirm after the checks, before building the ISO. |
+
+### Lock a folder down
+
+An account that can change your build folder or source ISO can change what gets installed. An account that can read the output folder can read the finished ISO, with your answer file and its passwords. Many folders are open in this way: every account on the computer can usually change a new folder directly under `C:\`, or anything on a new drive.
+
+The script warns if another account can change the build folder, a file it uses, the source ISO or the output folder, and still builds the ISO. It doesn't warn about an account that can only read them, and it doesn't check the folders above them. Close all three folders, as in steps 1 and 2. For other places, change only the folder names, and make the folder directly on a drive or in a folder that only administrators can change. The drive must be formatted with NTFS or ReFS: FAT32 and exFAT, which most USB sticks use, have no permissions.
+
+#### If the folder already exists
+
+`New-OZODirectoryWithSecurity` stops with an error and changes nothing. What to do depends on the folder:
+
+- **You made it with step 1 or 2:** it is closed already. Add the next build folder or output folder in it, with the `New-Item` command.
+- **Another account made it, or could ever change what is in it:** don't use it, or anything in it. That includes a folder that you made in the usual way directly under `C:\` or on a new drive. Closing it now doesn't undo what another account left there. Pick another name, or move the folder away, then run the step again and add your files from your own originals.
+- **Only administrators and your account could ever change it,** but others can read it, for example: close it with these commands:
+
+  ```powershell
+  Set-Acl -LiteralPath "D:\ISO" -AclObject (New-OZOAdminOnlyDirectorySecurity)
+  icacls "D:\ISO" /grant "${Env:USERDOMAIN}\${Env:USERNAME}:(OI)(CI)F"
+  ```
+
+  Files and folders in it that were given permissions of their own keep them. If you aren't sure, make a new folder instead.
+
+To check a folder, run a build with `-WhatIf`: the script no longer warns about it.
 
 ### Keys of build.json
 
@@ -113,7 +162,7 @@ Paths are inside the build folder and use `/`. Key names must match exactly, cap
 - If the source ISO already has a file with the same path as one of yours, the source ISO's file stays and the script warns you. A source ISO that already has an `autounattend.xml` is refused if your build has an answer file.
 - Empty folders aren't copied to the ISO.
 - When a computer starts from the ISO, it still asks you to press a key.
-- The script writes its messages to the `One Zero One/Operational` event log as well as the console. In a session with no desktop, such as PowerShell remoting, the console shows none of them, not even errors: check the exit code, and read the log.
+- The script writes its messages to the console and the event log: to `One Zero One/Operational` if you have run [OZO Windows Event Log Provider Setup](https://github.com/onezeroone-dev/OZO-Windows-Event-Log-Provider-Setup), and otherwise to `Microsoft-Windows-PowerShell/Operational`, as event 4100. In a session with no desktop, such as PowerShell remoting, the console shows none of them, not even errors: check the exit code, and read the log.
 - The ISO holds your answer file, passwords included, and gets the output folder's permissions. Keep it as safe as the answer file.
 
 ## Running the tests

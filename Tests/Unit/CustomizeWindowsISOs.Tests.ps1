@@ -537,6 +537,39 @@ Describe "ozo-customize-windows-isos.ps1" {
             $Run.Log | Should -Match ("source\.sha256 is " + $script:Hash.ToLowerInvariant() + ", but the file's is [0-9a-f]{64}\.")
             $global:OZOTest.Calls.Count | Should -Be 0
         }
+        It "builds nothing from a source ISO that it can't check, and gives the reason: <Name>" -ForEach @(
+            @{ Name = "another program is writing it, so it can't be opened"; Access = "Write"; Locked = $false }
+            @{ Name = "another program has locked its contents, so it opens but can't be hashed"; Access = "Read"; Locked = $true }
+        ) {
+            # The file still has the right hash, so only the failure to read it can stop the build
+            $Handle = [System.IO.File]::Open($script:Source, "Open", $Access, "Read, Write")
+            $Reader = $null
+            $Opened = $false
+            $Reason = ""
+            Try {
+                If ($Locked -eq $true) { $Handle.Lock(0, $Handle.Length) }
+                # Read the file as the script does, to show which step fails and to get Windows' reason, whose text depends on the display language
+                Try {
+                    $Reader = [System.IO.File]::Open($script:Source, "Open", "Read", "Read")
+                    $Opened = $true
+                    $null = $Reader.ReadByte()
+                } Catch {
+                    $Reason = $_.Exception.GetBaseException().Message
+                } Finally {
+                    If ($null -ne $Reader) { $Reader.Dispose() }
+                }
+                $Run = Invoke-Build -Json (Get-Json)
+            } Finally {
+                $Handle.Dispose()
+            }
+            $Opened | Should -Be $Locked
+            $Reason | Should -Not -BeNullOrEmpty
+            $Run.Code | Should -Be 1
+            $Run.Log | Should -Match ("(?m)^Error: " + [Regex]::Escape("Couldn't read " + $script:Source + ": ") + ".*" + [Regex]::Escape($Reason))
+            $Run.Out.Count | Should -Be 0
+            $global:OZOTest.Calls.Count | Should -Be 0
+            [System.IO.File]::Exists($script:ISO) | Should -BeFalse
+        }
         It "keeps the source ISO from being changed between the check and the end of the build, then lets it go" {
             $global:OZOTest.BeforeOscdimg = [ScriptBlock]::Create("try { [System.IO.File]::WriteAllText('" + $script:Source + "', 'changed'); `$global:OZOTest.Log.Add('CHANGED') } catch { `$global:OZOTest.Log.Add('LOCKED') }")
             (Invoke-Build -Json (Get-Json)).Log | Should -Match "(?m)^LOCKED$"
@@ -762,7 +795,7 @@ Describe "The script file" {
     }
     It "has valid script information, ASCII text and CRLF line endings" {
         # The information block names the change log's version
-        [System.IO.File]::ReadAllText($script:RealScript) | Should -Match "(?m)^    \.VERSION 0\.1\.0\r$"
+        [System.IO.File]::ReadAllText($script:RealScript) | Should -Match "(?m)^    \.VERSION 1\.0\.0\r$"
         @($script:Bytes | Where-Object { $_ -gt 126 -Or ($_ -lt 32 -And $_ -ne 13 -And $_ -ne 10) }).Count | Should -Be 0
         [System.IO.File]::ReadAllText($script:RealScript) -match "(?<!\r)\n" | Should -BeFalse
     }

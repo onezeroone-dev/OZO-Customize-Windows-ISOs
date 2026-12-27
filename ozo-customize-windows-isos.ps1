@@ -3,7 +3,7 @@
 #Requires -RunAsAdministrator
 
 <#PSScriptInfo
-    .VERSION 0.1.0
+    .VERSION 1.0.0
     .GUID 155bf4ca-0756-4e76-94fa-d8bd7b8d2e6e
     .AUTHOR Andy Lievertz <alievertz@onezeroone.dev>
     .COMPANYNAME One Zero One
@@ -22,7 +22,7 @@
     .SYNOPSIS
     Builds a customized Windows installer ISO from a source ISO and a build folder.
     .DESCRIPTION
-    The ozo-customize-windows-isos script reads build.json in a build folder, checks the source ISO against the SHA-256 hash given there, and works on a copy of the source ISO's files: it adds the build's answer file and folders, keeps only the Windows edition that the build names, adds its drivers to that edition and removes its AppX packages. It then saves a new ISO for UEFI computers in the output folder. It never changes the source ISO or the build folder, never replaces an existing ISO, and never asks a question unless you use -Confirm. It returns the finished ISO as a file object, writes its messages through OZOLogger, and exits with 0 when the ISO was built and 1 otherwise. An ISO with an answer file can erase the disk of a computer that starts from it, without asking.
+    The ozo-customize-windows-isos script reads build.json in a build folder, checks the source ISO against the SHA-256 hash given there, and works on a copy of the source ISO's files: it adds the build's answer file and folders, keeps only the Windows edition that the build names, adds its drivers to that edition and removes its AppX packages. It then saves a new ISO for UEFI computers in the output folder. It never changes the source ISO or the build folder, never replaces an existing ISO, and never asks a question unless you use -Confirm. It returns the finished ISO as a file object, writes its messages through OZOLogger, and exits with 0 when the ISO was built, when -WhatIf found no problem or when you answered No to -Confirm, and with 1 otherwise. An ISO with an answer file can erase the disk of a computer that starts from it, without asking.
     .PARAMETER BuildPath
     Specifies the build folder, which holds build.json and the files it names. Required.
     .PARAMETER SourcePath
@@ -30,7 +30,7 @@
     .PARAMETER OutputPath
     Specifies the existing folder to save the ISO in, as <name>.iso, with the name from build.json. Required.
     .PARAMETER WhatIf
-    Runs every check, including the source ISO's hash, and shows the ISO that the script would build, without building it.
+    Runs the checks, including the source ISO's hash, and shows the ISO that the script would build, without building it. Free space, and what the source ISO holds, such as its editions, are checked only when the ISO is built.
     .PARAMETER Confirm
     Prompts you for confirmation after the checks, before building the ISO.
     .EXAMPLE
@@ -426,7 +426,7 @@ Class OzoBuild {
             $this.CheckKeys($Media,"windows.media.",@("answerFile","folders"),@())
             If ($this.Has($Media,"answerFile") -eq $true) { $this.AnswerFile = $this.GetPath($Media.answerFile,"windows.media.answerFile",$false) }
             If ($this.Has($Media,"folders") -eq $true) { $this.ReadFolders($Media.folders) }
-            # Determine if there is no answer file
+            # Determine if there is an answer file; the warning below is for a build without one
             If ($this.Has($Media,"answerFile") -eq $true) { return }
         }
         $this.Warnings.Add("build.json has no windows.media.answerFile, so the ISO will install interactively, unless the source ISO or one of the build's folders holds an autounattend.xml.")
