@@ -1,11 +1,13 @@
 # Knowledge
 
-- The `build.json` contract (schema, error codes, corpus, rules for 5.1 validators): Orchestrator [build-contract/](../../claude/global-projects/ozo-systems-automation/build-contract/), especially errors.md's PowerShell notes (ordinal comparison only).
+- The agreed `build.json` keys and checks: Orchestrator [build-json-keys.md](../../claude/global-projects/ozo-systems-automation/build-json-keys.md). Change that page first, then the script.
 - PowerShell pitfalls: `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md` (headlines first).
-- The contract's copy in this repo is `contract/` (byte-identical to the Orchestrator canonical copy; `contract/** -text` in .gitattributes). Change the canonical copy first, then copy. `Tests/Unit/Corpus.Tests.ps1` compares the two when this clone sits inside Orchestrator (skipped otherwise).
-- The validator is `Source/OZOBuildJson.ps1` (dot-source it). Its comments and comment-based help follow the OZOTaskScheduler house style (Commela, 2026-12-22): keep `# Determine if` / `# ElseIf determine if` above every branch, a fact-and-action line inside each, and `.DESCRIPTION` in the third person. Entry points: `Test-OZOBuildFolder` (phases 0-3), `Test-OZOBuildJsonContent` (phases 1-2); phase functions `ConvertFrom-OZOBuildJsonByte`, `Test-OZOBuildJsonDocument`, `Test-OZOBuildFolderFile`. Output: `OZO.BuildJsonError` objects (Code, Pointer, Message), sorted; nothing when valid. Own tokenizer (one `[regex]::Matches` pass), no `ConvertFrom-Json`; numbers kept as lexemes; ordinal comparisons only.
-- The `windows` part is "any object" until `windows-part-proposal.md` is approved; the corpus suite drops `/windows` pairs for `windowsPartPending` cases (and says so in the test title).
-- Performance: a real build.json validates in milliseconds; a hostile 64 KB file of 32,000 tiny array items takes about 3.5 s on 7 and 7 s on 5.1 (per-node function calls). Acceptable for now; revisit if the tool validates untrusted folders in bulk.
+- The script is one file, `ozo-customize-windows-isos.ps1`. Classes: `Main` (the run, the log, the exit code), `OzoPath` (path, link and permission checks), `OzoBuild` (reads `build.json`; every check; changes nothing), `OzoISO` (builds). Constructors do the work, as in the lab script.
+- Order of a build: checks, hash, ShouldProcess, admin-only work folder, mount, copy, dismount, add files, oscdimg into `<name>.<random>.partial.iso` in the output folder, rename. Clean-up is in `Finally`.
+- `ConvertFrom-Json` traps handled in `ReadBuild`: keys ignore case; an empty file gives `$null`; a root list of one object arrives as the object; integers are Int32 on 5.1 and Int64 on 7.
+- oscdimg (2.56, **Verified** 2026-12-26 with small ISOs): labels over 32 characters fail; hidden files are left out without `-h`; errors go to standard output, progress to standard error.
+- `Mount-DiskImage` works while this process holds the ISO open with read sharing; `Copy-Item` reads `\\?\Volume{GUID}\` in 5.1 and 7, and robocopy doesn't (error 123). **Verified** 2026-12-26.
+- Tests: `Tests/Support/OZOTestFakes.ps1` defines global functions in place of the disk-image commands, oscdimg and the logger (no Pester mocks). robocopy is real, on TestDrive only. `New-OZOTestCopy` removes `#Requires` and points `GetFolderPath` at the test folder; it throws if the script stops calling it that way.
 
 ## Test command
 
